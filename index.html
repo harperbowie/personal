@@ -27,6 +27,7 @@ header .wrap{height:64px}
 @media(max-width:900px){.bulletin .wrap{display:block;padding-block:12px;font-size:14px}.bulletin b{max-width:none}.bulletin p{margin-top:4px}.rate{font-size:13px}.heading{flex-wrap:wrap}}
 nav{gap:34px;font-size:14px;font-weight:500}
 .link{gap:5px;white-space:nowrap}
+header:has(+ #notice[hidden]) .noticeLink{display:none}
 nav a:hover,.foot a:hover{color:var(--blue)}
 .hero{overflow:hidden}
 .hero .wrap{display:grid;grid-template-columns:55% 45%;align-items:center;min-height:410px;padding-block:45px 48px}
@@ -214,7 +215,7 @@ h1,h2,h3,.resource,.note{overflow-wrap:anywhere}
 <header><div class="wrap">
   <a class="brand" href="#top">水羽</a>
   <nav aria-label="页面导航">
-    <a href="#accounts">账号汇总</a><a href="#guide">使用教程</a>
+    <a href="#accounts">账号汇总</a><a class="noticeLink" href="#top">公告</a><a href="#guide">使用教程</a>
     <a class="link" href="https://2fa.fan/" target="_blank" rel="noopener noreferrer">2FA 工具<svg width="15" height="15" aria-hidden="true"><use href="#out"></use></svg></a>
   </nav>
 </div></header>
@@ -227,6 +228,14 @@ h1,h2,h3,.resource,.note{overflow-wrap:anywhere}
 <script>
 // 编辑同目录的 notice.txt 即可更换公告。第一行是标题，其余是正文。写“关闭”可隐藏公告。
 (function () {
+
+  // 手机刷新首页时显示公告，保留返回时的阅读位置和带锚点的链接。
+  if (matchMedia('(max-width:900px), (pointer:coarse)').matches &&
+      performance.getEntriesByType('navigation')[0]?.type === 'reload') {
+    window.addEventListener('pageshow', () => requestAnimationFrame(() => {
+      if (!location.hash || location.hash === '#top') window.scrollTo({top:0, behavior:'instant'});
+    }), {once:true});
+  }
   const box = document.getElementById('notice');
   const sample=box.querySelector(".wrap").cloneNode(true);
   function showNotice(text){
