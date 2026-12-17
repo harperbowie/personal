@@ -194,6 +194,12 @@ h1,h2,h3,.resource,.note{overflow-wrap:anywhere}
 @media(max-width:380px){.sheet .item{column-gap:8px;grid-template-columns:32px minmax(0,1fr) auto}.sheet .app{width:32px;height:32px}.item .price{font-size:15px;max-width:65px}.filters button{font-size:13px}}
 </style>
 <style id="noticeColors" data-bg="#e6f8ed">#notice.bulletin{background:#e6f8ed;color:#1e503a;border-color:#bce8cf}#notice.bulletin b{color:#107042}#notice.bulletin .wrap+.wrap{border-color:#bce8cf}</style>
+<script>
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+window.addEventListener('pageshow', () => {
+  if (!location.hash || location.hash === '#top') window.scrollTo({top:0, behavior:'instant'});
+});
+</script>
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -219,48 +225,13 @@ h1,h2,h3,.resource,.note{overflow-wrap:anywhere}
     <a class="link" href="https://2fa.fan/" target="_blank" rel="noopener noreferrer">2FA 工具<svg width="15" height="15" aria-hidden="true"><use href="#out"></use></svg></a>
   </nav>
 </div></header>
-<aside hidden="" id="notice" class="bulletin" aria-label="最新提醒" aria-live="polite">
+<aside id="notice" class="bulletin" aria-label="最新提醒" aria-live="polite">
   <div class="wrap">
-    <b><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M10.23 4.2a2 2 0 0 1 3.54 0l8 14A2 2 0 0 1 20 21H4a2 2 0 0 1-1.77-2.8Z"></path><path d="M12 9v4m0 3v.3"></path></svg><span></span></b>
-    <p></p>
+    <b><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M10.23 4.2a2 2 0 0 1 3.54 0l8 14A2 2 0 0 1 20 21H4a2 2 0 0 1-1.77-2.8Z"></path><path d="M12 9v4m0 3v.3"></path></svg><span>【12 月 17 日 · 渠道升级与网站更新通知】</span></b>
+    <p>网站页面和商品链接已全部更新完毕。针对近期官方风控收紧、部分老批次出现异常的情况，已正式停用原不稳定渠道，全面切换为巴西纯手搓新批次，整体抗风控能力和稳定性都提升很大。
+大家按需选择即可：新上的这个批次本身就很稳，正常按商品页标注的质保时长执行；如果对自己网络环境不太有信心、想图个兜底省心的朋友，还是可以优先选择 15 天质保款。具体入口和说明直接点网站查看</p>
   </div>
 </aside>
-<script>
-// 编辑同目录的 notice.txt 即可更换公告。第一行是标题，其余是正文。写“关闭”可隐藏公告。
-(function () {
-
-  // 手机刷新首页时显示公告，保留返回时的阅读位置和带锚点的链接。
-  if (matchMedia('(max-width:900px), (pointer:coarse)').matches &&
-      performance.getEntriesByType('navigation')[0]?.type === 'reload') {
-    window.addEventListener('pageshow', () => requestAnimationFrame(() => {
-      if (!location.hash || location.hash === '#top') window.scrollTo({top:0, behavior:'instant'});
-    }), {once:true});
-  }
-  const box = document.getElementById('notice');
-  const sample=box.querySelector(".wrap").cloneNode(true);
-  function showNotice(text){
-    const content=text.trim();
-    box.hidden=!content||content==="关闭";box.replaceChildren();
-    if(box.hidden)return;
-    for(const part of content.split(/\r?\n---\r?\n/)){
-      const [heading,...body]=part.trim().split(/\r?\n/);
-      if(!heading)continue;
-      const row=sample.cloneNode(true);row.querySelector("span").textContent=heading;row.querySelector("p").textContent=body.join("\n").trim();box.append(row);
-    }
-  }
-  async function refreshNotice() {
-    try {
-      const response = await fetch('./notice.txt', {cache:'no-store'});
-      if (response.ok && response.headers.get('Content-Type')?.includes('text/plain')) {
-        showNotice(await response.text());
-      }
-    } catch { /* 网络不稳定时保留上次显示的提醒。 */ }
-  }
-  refreshNotice();
-  window.addEventListener('pageshow', e => { if (e.persisted) refreshNotice(); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshNotice(); });
-})();
-</script>
 <section class="hero" aria-labelledby="title"><div class="wrap">
   <div class="intro">
     <h1 id="title">低价成品号汇总</h1>
