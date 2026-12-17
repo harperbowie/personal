@@ -137,6 +137,60 @@ main{padding:30px 0 38px}h2{font-size:25px}.filters{width:100%}.filters button{p
 @media(max-width:510px){nav a:first-child{display:none}.brand{font-size:20px}nav{gap:15px}}
 @media(max-width:365px){.wrap{width:92%}.item{column-gap:8px;grid-template-columns:33px 1fr auto}.app{width:33px;height:33px}.item h3{font-size:15px}.sheet{padding:0 12px}.brand{font-size:18px}nav{gap:10px}.filters button{font-size:13px}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}}
+/* 水羽 · 收藏与目录 */
+.bulletin .wrap+.wrap{border-top:1px solid #eddbc7}
+.bulletin p{text-wrap:pretty;min-width:0}
+.bulletin b svg{flex:none}
+.note:not(:has(>svg)){display:none}
+.notes:not(:has(article)),.resources:not(:has(.resource)),.sheet:not(:has(.item)){display:none}
+.notes article{overflow-wrap:anywhere}
+#accounts .heading{display:block;margin-bottom:16px}
+#accounts .heading>div:first-child{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 22px}
+#accounts .rate{margin:0}
+.catalogbar{margin-top:22px;display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap}
+.catalogbar .filters{width:auto;max-width:100%;flex-wrap:wrap;border-radius:21px;flex:0 1 auto}
+.filters button{overflow-wrap:anywhere;min-width:58px;max-width:100%;padding:8px 17px}
+.finder{display:flex;align-items:center;gap:8px;margin-left:auto;padding:0 14px;background:#fff;border:1px solid #e1e2e7;border-radius:24px;height:42px;width:242px;color:#75757f}
+.finder input{font:inherit;font-size:15px;min-width:0;width:100%;border:none;outline:0;background:none;color:#19191f}
+.finder:focus-within{box-shadow:0 0 0 3px #0669e52b;border-color:#3587ec}
+#empty{color:#676771;text-align:center;padding:30px 10px;background:white;border-radius:20px}
+.sheet .item{padding-block:25px;min-height:109px}
+.info,.resource>div{min-width:0}
+.item .desc,.resource .desc,.notes p,.note,.intro p,.rate{white-space:pre-line;overflow-wrap:anywhere}
+h1,h2,h3,.resource,.note{overflow-wrap:anywhere}
+.item .price{max-width:27%;white-space:normal;overflow-wrap:anywhere;text-align:right;flex-shrink:0}
+.item .buy{flex:none}
+.letter{background:linear-gradient(135deg,#eef2ff,#e8e7ff);color:#4352b9;font-size:20px;font-weight:650}
+.notes:empty,.resources:empty,.sheet:empty{display:none}
+.resources>.resource:only-child{grid-column:1/-1}
+.savepoint{margin-top:34px;border-radius:24px;background:linear-gradient(118deg,#eef4ff,#f9faff 56%,#eeedff);border:1px solid #e0e6f9;display:flex;align-items:center;padding:28px 32px;gap:18px}
+.savepoint h2{font-size:22px;letter-spacing:-.02em}
+.savepoint p{font-size:15px;color:#525666;margin-top:6px;overflow-wrap:anywhere}
+.savepoint .primary{margin-left:auto;flex:none;background:#1463de;font-weight:550}
+.savepoint>.mark{color:#2359c5}
+#keep{padding:26px;width:min(430px,92vw);border:0;border-radius:24px;color:#202026;box-shadow:0 24px 88px #1c243333}
+#keep::backdrop{background:#12172266;backdrop-filter:blur(5px)}
+#keep h2{font-size:23px;display:flex;align-items:center;justify-content:space-between}
+#keep p{margin:18px 0;line-height:1.75}
+#keep .dismiss{border-radius:50%;font:22px/32px Arial;background:#f1f2f6;color:#464652;width:32px}
+#keep .address{padding:12px 14px;background:#f3f5f9;display:flex;align-items:center;justify-content:space-between;border-radius:14px;gap:8px;flex-wrap:wrap}
+.address a{user-select:all;font-weight:550}.address button{font-size:14px;color:#065db8}
+#keep small{display:block;margin-top:14px;color:#626371}
+@media(max-width:740px){
+ .catalogbar{gap:12px;margin-top:16px}
+ .catalogbar .filters{width:100%;border-radius:19px}
+ .filters button{padding:7px 9px;min-width:0}
+ .finder{width:100%}.finder input{font-size:16px}
+ #accounts .heading>div:first-child{gap:8px}
+ .sheet .item{min-height:102px;padding-block:21px;grid-template-columns:42px minmax(0,1fr) minmax(58px,auto);gap:6px 12px}
+ .item .price{max-width:76px;line-height:1.25}
+ .item .desc{text-wrap:pretty;line-height:1.65}
+ .savepoint{padding:22px 19px;display:block;margin-top:24px}
+ .savepoint>.mark{display:none}.savepoint .primary{margin:17px 0 0;width:100%;justify-content:center}
+ .savepoint h2{font-size:20px}.savepoint p{font-size:14px}
+ .notes article{padding-block:20px}
+}
+@media(max-width:380px){.sheet .item{column-gap:8px;grid-template-columns:32px minmax(0,1fr) auto}.sheet .app{width:32px;height:32px}.item .price{font-size:15px;max-width:65px}.filters button{font-size:13px}}
 </style>
 </head>
 <body id="top">
@@ -163,26 +217,26 @@ main{padding:30px 0 38px}h2{font-size:25px}.filters{width:100%}.filters button{p
     <a class="link" href="https://2fa.fan/" target="_blank" rel="noopener noreferrer">2FA 工具<svg width="15" height="15" aria-hidden="true"><use href="#out"></use></svg></a>
   </nav>
 </div></header>
-<aside id="notice" class="bulletin" aria-label="最新提醒" aria-live="polite">
+<aside hidden="" id="notice" class="bulletin" aria-label="最新提醒" aria-live="polite">
   <div class="wrap">
-    <b><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M10.23 4.2a2 2 0 0 1 3.54 0l8 14A2 2 0 0 1 20 21H4a2 2 0 0 1-1.77-2.8Z"></path><path d="M12 9v4m0 3v.3"></path></svg><span>风险提醒</span></b>
-    <p>账号存在被限制使用或封号的风险。下单前请确认质保范围。</p>
+    <b><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M10.23 4.2a2 2 0 0 1 3.54 0l8 14A2 2 0 0 1 20 21H4a2 2 0 0 1-1.77-2.8Z"></path><path d="M12 9v4m0 3v.3"></path></svg><span></span></b>
+    <p></p>
   </div>
 </aside>
 <script>
 // 编辑同目录的 notice.txt 即可更换公告。第一行是标题，其余是正文。写“关闭”可隐藏公告。
 (function () {
   const box = document.getElementById('notice');
-  function showNotice(text) {
-    const content = text.trim();
-    box.hidden = !content || content === '关闭';
-    const [heading, ...body] = content.split(/\r?\n/);
-    box.querySelector('span').textContent = heading;
-    box.querySelector('p').textContent = body.join('\n').trim();
-  }
-  if (location.protocol === 'file:') {
-    showNotice("12 月 17 日 · 风控提醒\n已有用户反馈账号被限制使用或封号。建议优先选有明确质保期的方案，下单前确认封号是否在保障范围内。首登质保只保首次登录。");
-    return;
+  const sample=box.querySelector(".wrap").cloneNode(true);
+  function showNotice(text){
+    const content=text.trim();
+    box.hidden=!content||content==="关闭";box.replaceChildren();
+    if(box.hidden)return;
+    for(const part of content.split(/\r?\n---\r?\n/)){
+      const [heading,...body]=part.trim().split(/\r?\n/);
+      if(!heading)continue;
+      const row=sample.cloneNode(true);row.querySelector("span").textContent=heading;row.querySelector("p").textContent=body.join("\n").trim();box.append(row);
+    }
   }
   async function refreshNotice() {
     try {
@@ -245,25 +299,26 @@ main{padding:30px 0 38px}h2{font-size:25px}.filters{width:100%}.filters button{p
       <div><h2 id="list-title">账号与代充</h2>
         <p class="rate">价格仅供参考，可能上下浮动一两元，实际以商品页为准。</p>
       </div>
-      <div class="filters" role="group" aria-label="按产品筛选">
+      <div class="catalogbar"><div class="filters" role="group" aria-label="按产品筛选">
         <button data-filter="all" aria-pressed="true">全部</button>
         <button data-filter="gpt" aria-pressed="false">ChatGPT</button>
         <button data-filter="gemini" aria-pressed="false">Gemini</button>
         <button data-filter="muse" aria-pressed="false">Muse</button>
       </div>
+<label class="finder"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7"></circle><path d="m15 15 6 6"></path></svg><input id="find" type="search" autocomplete="off" placeholder="搜索商品或质保" aria-label="搜索商品"></label></div>
     </div>
     <ul class="sheet">
       <li class="item" data-kind="gpt">
         <span class="app"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#gpt"></use></svg></span>
         <div class="info"><h3>ChatGPT Plus</h3><p class="desc">已接码，可用 Codex，首登质保</p></div>
         <span class="price">20<small>多元</small></span>
-        <a class="link buy" href="https://wzyp.cn/item/ha6aw3" target="_blank" rel="noopener noreferrer" aria-label="查看 ChatGPT Plus，已接码，可用 Codex，首登质保">查看<svg width="15" height="15" aria-hidden="true"><use href="#out"></use></svg></a>
+        <a class="link buy" href="https://wzyp.cn/item/yc1wqe" target="_blank" rel="noopener noreferrer" aria-label="查看 ChatGPT Plus，已接码，可用 Codex，首登质保">查看<svg width="15" height="15" aria-hidden="true"><use href="#out"></use></svg></a>
       </li>
       <li class="item" data-kind="gpt">
         <span class="app"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#gpt"></use></svg></span>
         <div class="info"><h3>ChatGPT Plus</h3><p class="desc">未接码，无 Codex，首登质保</p></div>
         <span class="price">20<small>多元</small></span>
-        <a class="link buy" href="https://wzyp.cn/item/2rudvs" target="_blank" rel="noopener noreferrer" aria-label="查看 ChatGPT Plus，未接码，无 Codex，首登质保">查看<svg width="15" height="15" aria-hidden="true"><use href="#out"></use></svg></a>
+        <a class="link buy" href="https://wzyp.cn/item/wfrpt5" target="_blank" rel="noopener noreferrer" aria-label="查看 ChatGPT Plus，未接码，无 Codex，首登质保">查看<svg width="15" height="15" aria-hidden="true"><use href="#out"></use></svg></a>
       </li>
       <li class="item" data-kind="gpt">
         <span class="app"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#gpt"></use></svg></span>
@@ -289,7 +344,7 @@ main{padding:30px 0 38px}h2{font-size:25px}.filters{width:100%}.filters button{p
         <span class="price">100<small>多元</small></span>
         <a class="link buy" href="https://wzyp.cn/item/biw8ri" target="_blank" rel="noopener noreferrer" aria-label="查看 ChatGPT Plus 代充，菲律宾代充，充到自己的账号，质保 30 天">查看<svg width="15" height="15" aria-hidden="true"><use href="#out"></use></svg></a>
       </li>
-    </ul>
+    </ul><p id="empty" role="status" hidden=""></p>
     <p class="note"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8"></circle><path d="M10 9v5M10 5.5v1.8"></path></svg>本群分享的成品账号均为独享，不出售多人共享账号。</p>
   </section>
   <section id="guide" aria-labelledby="guide-title">
@@ -309,9 +364,15 @@ main{padding:30px 0 38px}h2{font-size:25px}.filters{width:100%}.filters button{p
     <div class="notes">
       <article><h3>卡密怎么填？</h3><p>购买后，卡密第一栏的整串内容都是邮箱。请完整复制，不要省略任何字符。之前有几位群友只输入了一半，结果没能登录。
 账号到手后不要立刻修改密码，邮箱，2fa，避免风控</p></article>
-      <article><h3>封号能不能保？</h3><p>二十多元的两款只保障首次登录，成功登录后就不再保障。五十多的这个货源质保十五天。具体补发规则和退款规则以点击查看后的商品说明页为准。对自己网络没信心的小白优先购买带质保的，使用一个月不封号可以试试薅二十多块的羊毛</p></article>
+      <article><h3>封号能不能保？</h3><p>二十多元的两款只保障1h内登录，五十多的这个货源质保十五天。具体补发规则和退款规则以点击查看后的商品说明页为准。对自己网络没信心的小白优先购买带质保的，使用一个月不封号可以试试薅二十多块的羊毛</p></article>
     </div>
   </section>
+<section class="savepoint" aria-labelledby="keepTitle">
+<svg class="mark" width="35" height="35" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.7L5 21V4a1 1 0 0 1 1-1Z"></path><path d="M9 9h6m-3-3v6"></path></svg>
+<div><h2 id="keepTitle">收藏水羽，方便下次找到</h2><p>商品和教程会在这里更新。点「防失联」，跟着提示把 720901.xyz 加入收藏。</p></div>
+<button class="primary link" type="button" id="bookmark" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.1 6.5 7.2 1-5.2 5 1.3 7.1L12 18l-6.4 3.6 1.3-7.1-5.2-5 7.2-1Z"></path></svg>防失联</button>
+</section>
+<dialog id="keep" aria-labelledby="keepHeading" aria-describedby="directions"><h2 id="keepHeading">收藏本站<button type="button" class="dismiss" aria-label="关闭">×</button></h2><p id="directions"></p><div class="address"><a href="https://720901.xyz/">720901.xyz</a><button type="button" id="copyHome" aria-live="polite">复制网址</button></div><small>收藏需要你在浏览器里确认。也可以复制网址，存到备忘录里。</small></dialog>
 </div></main>
 <footer class="wrap foot"><a class="brand" href="#top">水羽</a><a class="link" href="#top">回到顶部<svg width="16" height="16" style="transform:rotate(180deg)" aria-hidden="true"><use href="#down"></use></svg></a></footer>
 <script>
@@ -334,21 +395,55 @@ stage.addEventListener('pointerleave', () => {
   card.style.removeProperty('--glint');
 });
 const filters = document.querySelectorAll('[data-filter]');
-const items = document.querySelectorAll('.item');
-filters.forEach(button => button.addEventListener('click', () => {
-  const kind = button.dataset.filter;
-  filters.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
-  items.forEach(item => {
-    item.hidden = kind !== 'all' && kind !== item.dataset.kind;
-    if (!item.hidden && !reduce.matches) item.style.animation = 'none';
+const items = [...document.querySelectorAll('.item')];
+const find = document.getElementById('find');
+let selected = 'all';
+const categoryNames = new Map([...filters].map(b=>[b.dataset.filter,b.textContent]));
+function filterCatalog() {
+  const terms = find.value.toLowerCase().trim().split(/\s+/);
+  let count = 0;
+  for(const item of items){
+    const haystack = (item.textContent+' '+(categoryNames.get(item.dataset.kind)||'')).toLowerCase();
+    const matches = (selected==='all'||selected===item.dataset.kind) && terms.every(t=>haystack.includes(t));
+    item.hidden=!matches;
+    if(matches) count++;
+  }
+  const empty=document.getElementById('empty');
+  empty.hidden=!!count;
+  empty.textContent=items.length?'没有匹配的商品，试试其他关键词或分类。':'暂时没有商品';
+}
+filters.forEach(b=> {
+  if(b.dataset.filter!=='all' && !items.some(x=>x.dataset.kind===b.dataset.filter)) b.hidden=true;
+  b.addEventListener('click',()=>{
+    selected=b.dataset.filter;
+    filters.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    filterCatalog();
+    if(!reduce.matches)document.querySelector('.sheet').animate([{opacity:.55,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:240});
   });
-  requestAnimationFrame(() => items.forEach(item => {
-    item.style.animation = reduce.matches ? '' : 'pick .36s var(--ease)';
-  }));
-}));
+});
+find.addEventListener('input',filterCatalog);
+filterCatalog();
+const dialog=document.getElementById('keep'),copyHome=document.getElementById('copyHome');
+document.getElementById('bookmark').addEventListener('click',()=>{
+  const ua=navigator.userAgent;
+  const ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  const steps=/MicroMessenger|QQ\/|Weibo|BytedanceWebview|aweme/i.test(ua)?
+  '点右上角「…」，选择「在浏览器打开」。打开后再点「防失联」，按提示收藏。也可以先复制下方网址。':
+  ios? (/CriOS|EdgiOS|FxiOS/.test(ua)?'打开浏览器菜单，选择「添加书签」或「添加到收藏夹」，确认保存。':'在 Safari 点「分享」，再选「添加书签」并保存。也可以选「添加到主屏幕」，以后直接从桌面打开。'):
+  /Android|Mobile/.test(ua)?'点浏览器菜单「⋮」或「…」，再点星标 ☆ 或「添加书签」，确认保存。':
+  '按下 '+(/Mac/.test(ua)?'⌘ Command + D':'Ctrl + D')+'，在弹出的收藏窗口中点「完成」或「保存」。下次从浏览器的收藏夹打开就行。';
+  document.getElementById('directions').textContent=steps;
+  copyHome.textContent='复制网址';
+  dialog.showModal();
+});
+dialog.querySelector('.dismiss').onclick=()=>dialog.close();
+dialog.addEventListener('click',e=>{
+  const r=dialog.getBoundingClientRect();
+  if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.close()
+});
+copyHome.onclick=async()=>{
+  try{await navigator.clipboard.writeText('https://720901.xyz/');copyHome.textContent='已复制网址'}
+  catch{const r=document.createRange();r.selectNodeContents(dialog.querySelector('a'));const s=getSelection();s.removeAllRanges();s.addRange(r);copyHome.textContent='请手动复制'}
+};
 </script>
-
-
-
-
 </body></html>
