@@ -195,9 +195,22 @@ h1,h2,h3,.resource,.note{overflow-wrap:anywhere}
 </style>
 <style id="noticeColors" data-bg="#e6f8ed">#notice.bulletin{background:#e6f8ed;color:#1e503a;border-color:#bce8cf}#notice.bulletin b{color:#107042}#notice.bulletin .wrap+.wrap{border-color:#bce8cf}</style>
 <script>
+// 微信可能在页面显示后才恢复滚动位置。用户一操作就停止干预。
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 window.addEventListener('pageshow', () => {
-  if (!location.hash || location.hash === '#top') window.scrollTo({top:0, behavior:'instant'});
+  if (location.hash && location.hash !== '#top') return;
+  const top = () => { if (window.scrollY > 0) window.scrollTo({top:0, behavior:'instant'}); };
+  top();
+  if (!/MicroMessenger/i.test(navigator.userAgent)) return;
+  const events = ['touchstart','pointerdown','wheel','keydown','click'];
+  function stop() {
+    window.removeEventListener('scroll', top);
+    events.forEach(type => window.removeEventListener(type, stop, true));
+    clearTimeout(timer);
+  }
+  const timer = setTimeout(stop, 3000);
+  events.forEach(type => window.addEventListener(type, stop, {capture:true, passive:true}));
+  window.addEventListener('scroll', top, {passive:true});
 });
 </script>
 </head>
