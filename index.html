@@ -28,7 +28,7 @@ header .wrap{height:64px}
 nav{gap:34px;font-size:14px;font-weight:500}
 .link{gap:5px;white-space:nowrap}
 header:has(+ #notice[hidden]) .noticeLink{display:none}
-nav a:hover,.foot a:hover{color:var(--blue)}
+nav button:hover,nav a:hover,.foot a:hover{color:var(--blue)}
 .hero{overflow:hidden}
 .hero .wrap{display:grid;grid-template-columns:55% 45%;align-items:center;min-height:410px;padding-block:45px 48px}
 .intro{animation:enter .88s var(--ease) both}
@@ -135,7 +135,7 @@ main{padding:30px 0 38px}h2{font-size:25px}.filters{width:100%}.filters button{p
 #guide{margin-top:33px}.notes{padding:0 18px;margin-top:14px}
 .notes article{display:block;padding:16px 0}.notes h3{margin-bottom:5px}.notes p{font-size:14px}
 }
-@media(max-width:510px){nav a:first-child{display:none}.brand{font-size:20px}nav{gap:15px}}
+@media(max-width:510px){nav button:first-child{display:none}.brand{font-size:20px}nav{gap:15px}}
 @media(max-width:365px){.wrap{width:92%}.item{column-gap:8px;grid-template-columns:33px 1fr auto}.app{width:33px;height:33px}.item h3{font-size:15px}.sheet{padding:0 12px}.brand{font-size:18px}nav{gap:10px}.filters button{font-size:13px}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}}
 /* 水羽 · 收藏与目录 */
@@ -195,17 +195,8 @@ h1,h2,h3,.resource,.note{overflow-wrap:anywhere}
 </style>
 <style id="noticeColors" data-bg="#e6f8ed">#notice.bulletin{background:#e6f8ed;color:#1e503a;border-color:#bce8cf}#notice.bulletin b{color:#107042}#notice.bulletin .wrap+.wrap{border-color:#bce8cf}</style>
 <script>
-// 旧分享链接从页首打开，主动点击商品导航才滚动。
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 if (/^#accounts?$/i.test(location.hash)) history.replaceState(history.state, '', location.pathname + location.search);
-window.addEventListener('pageshow', () => {
-  if (!location.hash || location.hash === '#top') window.scrollTo({top:0, behavior:'instant'});
-});
-document.addEventListener('click', e => {
-  if (!e.target.closest('a[href="#accounts"]') || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-  e.preventDefault();
-  document.getElementById('accounts').scrollIntoView();
-});
 </script>
 </head>
 <body id="top">
@@ -228,7 +219,7 @@ document.addEventListener('click', e => {
 <header><div class="wrap">
   <a class="brand" href="#top">水羽</a>
   <nav aria-label="页面导航">
-    <a href="#accounts">账号汇总</a><a class="noticeLink" href="#top">公告</a><a href="#guide">使用教程</a>
+    <button type="button" data-catalog>账号汇总</button><a class="noticeLink" href="#top">公告</a><a href="#guide">使用教程</a>
     <a class="link" href="https://2fa.fan/" target="_blank" rel="noopener noreferrer">2FA 工具<svg width="15" height="15" aria-hidden="true"><use href="#out"></use></svg></a>
   </nav>
 </div></header>
@@ -244,7 +235,7 @@ document.addEventListener('click', e => {
     <h1 id="title">低价成品号汇总</h1>
     <p><strong>请务必从头到尾仔细看一遍！</strong>大家遇到的大多数问题，其实都已经写清楚了。教程和渠道都在下面，照着步骤一步步做就能顺利上手，仔细看一遍能省去很多不必要的麻烦。</p>
     <div class="actions">
-      <a class="link primary" href="#accounts">查看账号<svg width="18" height="18" aria-hidden="true"><use href="#down"></use></svg></a>
+      <button class="link primary" type="button" data-catalog>查看账号<svg width="18" height="18" aria-hidden="true"><use href="#down"></use></svg></button>
       <a class="link play" href="https://b23.tv/vKlwG6w" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" aria-hidden="true"><use href="#play"></use></svg>观看教程</a>
     </div>
   </div>
@@ -364,6 +355,9 @@ document.addEventListener('click', e => {
 </div></main>
 <footer class="wrap foot"><a class="brand" href="#top">水羽</a><a class="link" href="#top">回到顶部<svg width="16" height="16" style="transform:rotate(180deg)" aria-hidden="true"><use href="#down"></use></svg></a></footer>
 <script>
+document.querySelectorAll('[data-catalog]').forEach(button => {
+  button.onclick = () => document.getElementById('accounts').scrollIntoView();
+});
 const card = document.getElementById('cardContainer');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 card.addEventListener('click', () => {
