@@ -7,12 +7,10 @@ async function inventory(signal) {
       headers:{'Content-Type':'application/json','Accept':'application/json'},
       body:JSON.stringify({token:scope,keywords:'',category_id:'',goods_type:'card',current,pageSize:50})
     });
-    if(r.status>=300&&r.status<400){
-      const target=new URL(r.headers.get('location'),'https://wzyp.cn/');
-      throw Error('redirect-'+r.status+'-'+target.hostname+'-'+target.pathname.split('/')[1].replace(/[^a-zA-Z_-]/g,'').slice(0,18));
-    }
-    if (!r.ok || !r.headers.get('content-type')?.includes('application/json')) throw Error('source-'+r.status);
-    const {code,data} = JSON.parse(await r.text());
+    if (!r.ok) throw Error('source-'+r.status);
+    const text=await r.text();
+    if(text.trimStart().startsWith('<'))throw Error(/captcha|waf|blocked|验证码|验证|aliyun|滑块/i.test(text)?'verification':'html');
+    const {code,data} = JSON.parse(text);
     if (+code !== 1 || !Array.isArray(data?.list)) throw Error('response');
     for (const row of data.list) {
       const n = row.extend?.stock_count;
@@ -26,7 +24,7 @@ async function inventory(signal) {
 }
 
 export async function onRequestGet({request,waitUntil}) {
-  const key = new Request(new URL('/api/stock?v=5',request.url));
+  const key = new Request(new URL('/api/stock?v=6',request.url));
   const cache = caches.default;
   const hit = await cache.match(key);
   if (hit) return hit;
@@ -34,7 +32,7 @@ export async function onRequestGet({request,waitUntil}) {
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),6500);
   try { data=await inventory(controller.signal);ttl=300; }
-  catch (e) { data={unavailable:true,reason:/^(redirect-|source-|response|empty)/.test(e.message)?e.message:e.name};ttl=60; }
+  catch (e) { data={unavailable:true,reason:/^(source-|response|empty|verification|html)/.test(e.message)?e.message:e.name};ttl=60; }
   finally { clearTimeout(timer); }
   const result=Response.json(data,{headers:{'Cache-Control':'public, max-age='+ttl}});
   waitUntil(cache.put(key,result.clone()));
