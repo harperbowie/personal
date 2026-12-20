@@ -398,7 +398,52 @@ const find = document.getElementById('find');
 let selected = 'all';
 const categoryNames = new Map([...filters].map(b=>[b.dataset.filter,b.textContent]));
 const compact = text => text.toLowerCase().replace(/\s+/g,'');
-const searchText = items.map(item => compact(item.textContent+' '+(categoryNames.get(item.dataset.kind)||'')));
+const searchable = item => compact(item.textContent+' '+(categoryNames.get(item.dataset.kind)||''));
+const searchText = items.map(searchable);
+function applyStock({items:stock}){
+  if(!stock)return;
+  for(const [i,item] of items.entries()){
+    if(item.dataset.stock)continue;
+    const a=item.querySelector('a.buy');
+    const id=a?.href.match(/^https:\/\/wzyp\.cn\/item\/([\w-]+)\/?(?:[?#]|$)/)?.[1];
+    if(!id||typeof stock[id]!=='boolean')continue;
+    a.hidden=!stock[id];
+    const sold=item.querySelector('.sold');
+    if(a.hidden&&!sold)a.insertAdjacentHTML('afterend','<span class="link buy sold">缺货</span>');
+    if(!a.hidden)sold?.remove();
+    searchText[i]=searchable(item);
+  }
+  filterCatalog();
+}
+let nextStockCheck=0;
+async function updateStock(){
+  if(document.hidden||Date.now()<nextStockCheck)return;
+  nextStockCheck=Date.now()+60000;
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),8000);
+  try{
+    const stock=Object.create(null);
+    for(let current=1;current<=4;current++){
+      const r=await fetch('https://wzyp.cn/shopApi/Shop/goodsList',{
+        method:'POST',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:controller.signal,
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({token:'ZAMF2V9I',keywords:'',category_id:'',goods_type:'card',current,pageSize:50})
+      });
+      if(!r.ok)return;
+      const {code,data}=await r.json();
+      if(+code!==1||!Array.isArray(data?.list))return;
+      for(const row of data.list){
+        const count=row.extend?.stock_count;
+        if(/^[\w-]{3,80}$/.test(row.goods_key)&&/^\d+$/.test(String(count)))stock[row.goods_key]=Number(count)>0;
+      }
+      if(!data.list.length||!data.total||current*50>=Number(data.total))break;
+    }
+    if(!Object.keys(stock).length)return;
+    const data={items:stock,checked:Date.now()};
+    applyStock(data);
+    localStorage.setItem('shop-stock',JSON.stringify(data));
+  }catch{}finally{clearTimeout(timer)}
+}
 function filterCatalog() {
   const terms = find.value.toLowerCase().trim().split(/\s+/);
   let count = 0;
@@ -422,6 +467,15 @@ filters.forEach(b=> {
 });
 find.addEventListener('input',filterCatalog);
 filterCatalog();
+try{
+  const last=JSON.parse(localStorage.getItem('shop-stock'));
+  if(last&&Date.now()-last.checked<86400000)applyStock(last);
+}catch{}
+if(typeof AbortController!=='undefined'){
+  updateStock();
+  setInterval(updateStock,300000);
+  document.addEventListener('visibilitychange',updateStock);
+}
 const dialog=document.getElementById('keep'),copyHome=document.getElementById('copyHome');
 document.getElementById('bookmark').addEventListener('click',()=>{
   const ua=navigator.userAgent;
