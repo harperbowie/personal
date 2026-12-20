@@ -1,9 +1,9 @@
 const scope = 'ZAMF2V9I'; // Public storefront slug, not an account credential.
-async function inventory() {
+async function inventory(signal) {
   const items = {};
   for (let current = 1; current <= 4; current++) {
     const r = await fetch('https://wzyp.cn/shopApi/Shop/goodsList', {
-      method:'POST', redirect:'error', signal:AbortSignal.timeout(5500),
+      method:'POST', redirect:'error', signal,
       headers:{'Content-Type':'application/json','Accept':'application/json'},
       body:JSON.stringify({token:scope,keywords:'',category_id:'',goods_type:'card',current,pageSize:50})
     });
@@ -22,13 +22,16 @@ async function inventory() {
 }
 
 export async function onRequestGet({request,waitUntil}) {
-  const key = new Request(new URL('/api/stock?v=2',request.url));
+  const key = new Request(new URL('/api/stock?v=3',request.url));
   const cache = caches.default;
   const hit = await cache.match(key);
   if (hit) return hit;
   let data,ttl;
-  try { data=await inventory();ttl=300; }
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),6500);
+  try { data=await inventory(controller.signal);ttl=300; }
   catch (e) { data={unavailable:true,reason:/^(source-\d+|response|empty)$/.test(e.message)?e.message:e.name};ttl=60; }
+  finally { clearTimeout(timer); }
   const result=Response.json(data,{headers:{'Cache-Control':'public, max-age='+ttl}});
   waitUntil(cache.put(key,result.clone()));
   return result;
