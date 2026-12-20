@@ -7,7 +7,7 @@ async function inventory() {
       headers:{'Content-Type':'application/json','Accept':'application/json'},
       body:JSON.stringify({token:scope,keywords:'',category_id:'',goods_type:'card',current,pageSize:50})
     });
-    if (!r.ok || !r.headers.get('content-type')?.includes('application/json')) throw Error('source');
+    if (!r.ok || !r.headers.get('content-type')?.includes('application/json')) throw Error('source-'+r.status);
     const {code,data} = await r.json();
     if (+code !== 1 || !Array.isArray(data?.list)) throw Error('response');
     for (const row of data.list) {
@@ -22,13 +22,13 @@ async function inventory() {
 }
 
 export async function onRequestGet({request,waitUntil}) {
-  const key = new Request(new URL('/api/stock',request.url));
+  const key = new Request(new URL('/api/stock?v=2',request.url));
   const cache = caches.default;
   const hit = await cache.match(key);
   if (hit) return hit;
   let data,ttl;
   try { data=await inventory();ttl=300; }
-  catch { data={unavailable:true};ttl=60; }
+  catch (e) { data={unavailable:true,reason:/^(source-\d+|response|empty)$/.test(e.message)?e.message:e.name};ttl=60; }
   const result=Response.json(data,{headers:{'Cache-Control':'public, max-age='+ttl}});
   waitUntil(cache.put(key,result.clone()));
   return result;
