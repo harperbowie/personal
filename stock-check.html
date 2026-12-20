@@ -1,0 +1,12 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="robots" content="noindex"><title>水羽 · 库存测试</title>
+<body><p id="summary">正在读取公开库存…</p><script>
+(async()=>{
+try{
+const r=await fetch('https://wzyp.cn/shopApi/Shop/goodsList',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.timeout(8000),headers:{'Content-Type':'application/json'},body:JSON.stringify({token:'ZAMF2V9I',keywords:'',category_id:'',goods_type:'card',current:1,pageSize:50})});
+const json=await r.json();
+const rows=json.data.list;
+const valid=rows.filter(x=>Number.isSafeInteger(Number(x.extend?.stock_count))&&x.extend?.stock_count!=null);
+document.getElementById('summary').textContent='可读取 '+valid.length+' 项，缺货 '+valid.filter(x=>Number(x.extend.stock_count)===0).length+' 项';
+}catch(e){document.getElementById('summary').textContent='无法读取 '+e.name}
+})()
+</script></body></html>
