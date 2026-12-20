@@ -1,0 +1,27 @@
+name: Store availability
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/stock.yml']
+permissions: {}
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check public store availability
+        run: |
+          node --input-type=module <<'JS'
+          const res=await fetch('https://wzyp.cn/shopApi/Shop/goodsList',{
+            method:'POST',redirect:'manual',signal:AbortSignal.timeout(10000),
+            headers:{'Content-Type':'application/json','Accept':'application/json'},
+            body:JSON.stringify({token:'ZAMF2V9I',goods_type:'card',keywords:'',category_id:'',current:1,pageSize:50})
+          });
+          if(!res.ok)throw Error('HTTP '+res.status);
+          const data=await res.json().catch(()=>null);
+          if(data?.code!=1||!Array.isArray(data.data?.list))throw Error('No public product list');
+          const rows=data.data.list.filter(row=>/^\d+$/.test(String(row.extend?.stock_count)));
+          console.log('Stock flags available:',rows.length);
+          if(rows.length<6)throw Error('Incomplete list');
+          JS
