@@ -407,14 +407,23 @@ const categoryNames = new Map([...filters].map(b=>[b.dataset.filter,b.textConten
 const compact = text => text.toLowerCase().replace(/\s+/g,'');
 const searchable = item => compact(item.textContent+' '+(categoryNames.get(item.dataset.kind)||''));
 const searchText = items.map(searchable);
+// Keep the original order even after the visible link changes.
+const sources=items.map(item=>{
+  const a=item.querySelector('a.buy');
+  if(!a||item.dataset.stock)return;
+  const urls=[a.href,...(item.dataset.backups||'').split(' ').filter(Boolean)];
+  const ids=urls.map(url=>url.match(/^https:\/\/wzyp\.cn\/item\/([\w-]{3,80})\/?(?:[?#][^\s]*)?$/)?.[1]);
+  if(ids.every(Boolean))return {a,urls,ids};
+});
 function applyStock({items:stock}){
   if(!stock)return;
   for(const [i,item] of items.entries()){
-    if(item.dataset.stock)continue;
-    const a=item.querySelector('a.buy');
-    const id=a?.href.match(/^https:\/\/wzyp\.cn\/item\/([\w-]+)\/?(?:[?#]|$)/)?.[1];
-    if(!id||typeof stock[id]!=='boolean')continue;
-    a.hidden=!stock[id];
+    if(!sources[i])continue;
+    const {a,urls,ids}=sources[i];
+    const available=ids.findIndex(id=>stock[id]===true);
+    if(available<0&&!ids.every(id=>stock[id]===false))continue;
+    a.href=urls[Math.max(0,available)];
+    a.hidden=available<0;
     const sold=item.querySelector('.sold');
     if(a.hidden&&!sold)a.insertAdjacentHTML('afterend','<span class="link buy sold">缺货</span>');
     if(!a.hidden)sold?.remove();
@@ -422,7 +431,7 @@ function applyStock({items:stock}){
   }
   filterCatalog();
 }
-let nextStockCheck=0;
+let nextStockCheck=0, lastStock;
 async function updateStock(){
   if(document.hidden||Date.now()<nextStockCheck)return;
   nextStockCheck=Date.now()+60000;
@@ -446,7 +455,17 @@ async function updateStock(){
       if(!data.list.length||!data.total||current*50>=Number(data.total))break;
     }
     if(!Object.keys(stock).length)return;
-    const data={items:stock,checked:Date.now()};
+    const checked=Date.now(),seen=Object.create(null);
+    // A partial response must not erase a recent reading or extend its lifetime.
+    for(const id of Object.keys(stock))seen[id]=checked;
+    for(const [id,value] of Object.entries(lastStock?.items||{})){
+      const time=lastStock.seen?.[id]??lastStock.checked;
+      if(!(id in stock)&&checked-time<86400000&&typeof value==='boolean'){
+        stock[id]=value;seen[id]=time;
+      }
+    }
+    const data={items:stock,checked,seen};
+    lastStock=data;
     applyStock(data);
     localStorage.setItem('shop-stock',JSON.stringify(data));
   }catch{}finally{clearTimeout(timer)}
@@ -476,7 +495,10 @@ find.addEventListener('input',filterCatalog);
 filterCatalog();
 try{
   const last=JSON.parse(localStorage.getItem('shop-stock'));
-  if(last&&Date.now()-last.checked<86400000)applyStock(last);
+  if(last&&Date.now()-last.checked<86400000){
+    for(const id of Object.keys(last.items))if(Date.now()-(last.seen?.[id]??last.checked)>=86400000)delete last.items[id];
+    lastStock=last;applyStock(last);
+  }
 }catch{}
 if(typeof AbortController!=='undefined'){
   updateStock();
