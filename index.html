@@ -323,17 +323,17 @@ if (/^#(?:accounts?|guide)$/i.test(location.hash)) history.replaceState(history.
       <div><strong>下单时，「联系方式」别填入群用的 QQ 号</strong><p>可以填其他好记的内容。请记下你填的内容，查单时原样输入即可。</p></div>
     </aside>
     <ul class="sheet">
-      <li class="item" data-kind="gpt">
+      <li class="item" data-price-mode="auto" data-kind="gpt">
         <span class="app"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#gpt"></use></svg></span>
         <div class="info"><h3>ChatGPT Plus</h3><p class="desc">已接码，可用 Codex，首登质保</p></div>
-        <span class="price">30<small>多元</small></span>
+        <span class="price">30+</span>
         <a class="link buy" href="https://wzyp.cn/item/ve44om" target="_blank" rel="noopener noreferrer" aria-label="查看 ChatGPT Plus，已接码，可用 Codex，首登质保" hidden="">查看<svg width="15" height="15" aria-hidden="true"><use href="#out"></use></svg></a><span class="link buy sold">缺货</span>
       </li>
       
-      <li class="item" data-kind="gpt">
+      <li class="item" data-price-mode="auto" data-kind="gpt">
         <span class="app"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#gpt"></use></svg></span>
         <div class="info"><h3>ChatGPT Plus</h3><p class="desc">已接码，可用 Codex，质保 15 天</p></div>
-        <span class="price">50<small>多元</small></span>
+        <span class="price">60+</span>
         <a class="link buy" href="https://wzyp.cn/item/h7lkmj" target="_blank" rel="noopener noreferrer" aria-label="查看 ChatGPT Plus，已接码，可用 Codex，质保 15 天" hidden="">查看<svg width="15" height="15" aria-hidden="true"><use href="#out"></use></svg></a><span class="link buy sold">缺货</span>
       </li>
       <li class="item" data-kind="gemini" data-stock="out">
@@ -342,19 +342,19 @@ if (/^#(?:accounts?|guide)$/i.test(location.hash)) history.replaceState(history.
         <span class="price">60<small>多元</small></span>
         <a class="link buy" href="https://wzyp.cn/item/icvfsr" target="_blank" rel="noopener noreferrer" aria-label="查看 Gemini Pro，3 个月活动会员，订阅可能提前失效" hidden="">查看<svg width="15" height="15" aria-hidden="true"><use href="#out"></use></svg></a><span class="link buy sold">缺货</span>
       </li>
-      <li class="item" data-kind="muse">
+      <li class="item" data-price-mode="auto" data-kind="muse">
         <span class="app"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#muse"></use></svg></span>
         <div class="info"><h3>Muse</h3><p class="desc">视频生成账号，1 小时内首登质保</p></div>
         <span class="price">3.9元</span>
         <a class="link buy" href="https://wzyp.cn/item/778z47" target="_blank" rel="noopener noreferrer" aria-label="查看 Muse，视频生成账号，1 小时内首登质保">查看<svg width="15" height="15" aria-hidden="true"><use href="#out"></use></svg></a>
       </li>
-      <li class="item" data-kind="gpt">
+      <li class="item" data-price-mode="auto" data-kind="gpt">
         <span class="app"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#gpt"></use></svg></span>
         <div class="info"><h3>ChatGPT Plus 代充</h3><p class="desc">菲律宾代充，充到自己的账号，质保 30 天</p></div>
-        <span class="price">100<small>多元</small></span>
+        <span class="price">120+</span>
         <a class="link buy" href="https://wzyp.cn/item/biw8ri" target="_blank" rel="noopener noreferrer" aria-label="查看 ChatGPT Plus 代充，菲律宾代充，充到自己的账号，质保 30 天">查看<svg width="15" height="15" aria-hidden="true"><use href="#out"></use></svg></a>
       </li>
-      <li class="item" data-kind="android" data-backups="https://wzyp.cn/item/rvl0nj https://wzyp.cn/item/d9kzbp">
+      <li class="item" data-price-mode="auto" data-kind="android" data-backups="https://wzyp.cn/item/rvl0nj https://wzyp.cn/item/d9kzbp">
         <span class="app"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="3" width="28" height="42" rx="6" fill="#168459"></rect><path fill="white" d="M19 14v17l14-8.5z"></path><path stroke="white" stroke-width="2" stroke-linecap="round" d="M21 39h6"></path></svg></span>
         <div class="info"><h3>安卓专用 · 谷歌商店下载号</h3><p class="desc">纯群内福利，仅用于安卓手机登录 Google Play（谷歌商店）下载应用，亲测可用。苹果用户勿拍。其他功能不保证，无质保、无售后。</p></div>
         <span class="price">3.25元</span>
@@ -407,23 +407,43 @@ const searchText = items.map(searchable);
 // Keep the original order even after the visible link changes.
 const sources=items.map(item=>{
   const a=item.querySelector('a.buy');
-  if(!a||item.dataset.stock)return;
+  if(!a)return;
   const urls=[a.href,...(item.dataset.backups||'').split(' ').filter(Boolean)];
   const ids=urls.map(url=>url.match(/^https:\/\/wzyp\.cn\/item\/([\w-]{3,80})\/?(?:[?#][^\s]*)?$/)?.[1]);
   if(ids.every(Boolean))return {a,urls,ids};
 });
-function applyStock({items:stock}){
+function formatShopPrice(value){
+  // Parse decimal currency without rounding a 9.xx price into the next tier.
+  if(!['number','string'].includes(typeof value))return '';
+  const match=String(value).trim().match(/^(\d{1,9})(?:\.(\d{1,2})0*)?$/);
+  if(!match)return '';
+  const yuan=Number(match[1]),cents=Number((match[2]||'').padEnd(2,'0'));
+  if(!yuan&&!cents)return '';
+  return yuan>=10?Math.floor(yuan/10)*10+'+':(yuan*100+cents)/100+'元';
+}
+function applyStock({items:stock,prices={}}){
   if(!stock)return;
   for(const [i,item] of items.entries()){
     if(!sources[i])continue;
     const {a,urls,ids}=sources[i];
-    const available=ids.findIndex(id=>stock[id]===true);
-    if(available<0&&!ids.every(id=>stock[id]===false))continue;
-    a.href=urls[Math.max(0,available)];
-    a.hidden=available<0;
-    const sold=item.querySelector('.sold');
-    if(a.hidden&&!sold)a.insertAdjacentHTML('afterend','<span class="link buy sold">缺货</span>');
-    if(!a.hidden)sold?.remove();
+    if(!item.dataset.stock){
+      const available=ids.findIndex(id=>stock[id]===true);
+      if(available>=0||ids.every(id=>stock[id]===false)){
+        a.href=urls[Math.max(0,available)];
+        a.hidden=available<0;
+        const sold=item.querySelector('.sold');
+        if(a.hidden&&!sold)a.insertAdjacentHTML('afterend','<span class="link buy sold">缺货</span>');
+        if(!a.hidden)sold?.remove();
+      }
+    }
+    if(item.dataset.priceMode==='auto'){
+      const price=item.querySelector('.price');
+      const id=ids[urls.indexOf(a.href)];
+      if(price){
+        if(!price.hasAttribute('data-fallback'))price.dataset.fallback=price.textContent;
+        price.textContent=formatShopPrice(prices[id])||price.dataset.fallback;
+      }
+    }
     searchText[i]=searchable(item);
   }
   filterCatalog();
@@ -435,7 +455,7 @@ async function updateStock(){
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),8000);
   try{
-    const stock=Object.create(null);
+    const stock=Object.create(null),prices=Object.create(null);
     for(let current=1;current<=4;current++){
       const r=await fetch('https://wzyp.cn/shopApi/Shop/goodsList',{
         method:'POST',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:controller.signal,
@@ -446,12 +466,14 @@ async function updateStock(){
       const {code,data}=await r.json();
       if(+code!==1||!Array.isArray(data?.list))return;
       for(const row of data.list){
+        if(!/^[\w-]{3,80}$/.test(row.goods_key))continue;
+        if(formatShopPrice(row.price))prices[row.goods_key]=row.price;
         const count=row.extend?.stock_count;
-        if(/^[\w-]{3,80}$/.test(row.goods_key)&&/^\d+$/.test(String(count)))stock[row.goods_key]=Number(count)>0;
+        if(/^\d+$/.test(String(count)))stock[row.goods_key]=Number(count)>0;
       }
       if(!data.list.length||!data.total||current*50>=Number(data.total))break;
     }
-    if(!Object.keys(stock).length)return;
+    if(!Object.keys(stock).length&&!Object.keys(prices).length)return;
     const checked=Date.now(),seen=Object.create(null);
     // A partial response must not erase a recent reading or extend its lifetime.
     for(const id of Object.keys(stock))seen[id]=checked;
@@ -463,7 +485,7 @@ async function updateStock(){
     }
     const data={items:stock,checked,seen};
     lastStock=data;
-    applyStock(data);
+    applyStock({...data,prices});
     localStorage.setItem('shop-stock',JSON.stringify(data));
   }catch{}finally{clearTimeout(timer)}
 }
