@@ -200,6 +200,13 @@ h1,h2,h3,.resource,.note{overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){
   :root{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}
 }
+
+.harper-entry{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:23px 28px;margin:24px 0 0;border:1px solid #d6e9e6;background:linear-gradient(110deg,#eaf9f6,#f7fcff);border-radius:22px}
+.harper-entry h2{font-size:20px;letter-spacing:0;color:#143e42}
+
+.harper-entry .primary{background:#096b65;flex:none;justify-content:center}
+.harper-entry .primary:hover{background:#07534f}
+@media(max-width:650px){.harper-entry{display:block;padding:19px}.harper-entry .primary{margin-top:14px;width:100%}.harper-entry h2{font-size:18px}}
 </style>
 <style id="noticeColors" data-bg="#e6f8ed">#notice.bulletin{background:#e6f8ed;color:#1e503a;border-color:#bce8cf}#notice.bulletin b{color:#107042}#notice.bulletin .wrap+.wrap{border-color:#bce8cf}</style>
 <script>
@@ -363,6 +370,10 @@ if (/^#(?:accounts?|guide)$/i.test(location.hash)) history.replaceState(history.
     </ul><p id="empty" role="status" hidden=""></p>
     <p class="note"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8"></circle><path d="M10 9v5M10 5.5v1.8"></path></svg>本群分享的成品账号均为独享，不出售多人共享账号。</p>
   </section>
+<aside class="harper-entry" id="harper">
+<h2>群主自用中转</h2>
+<a class="link primary" href="https://api.shuiyuai.com/" target="_blank" rel="noopener noreferrer">进入 Harper<svg width="16" height="16" aria-hidden="true"><use href="#out"></use></svg></a>
+</aside>
 <section class="savepoint" aria-labelledby="keepTitle">
 <svg class="mark" width="35" height="35" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.7L5 21V4a1 1 0 0 1 1-1Z"></path><path d="M9 9h6m-3-3v6"></path></svg>
 <div><h2 id="keepTitle">收藏水羽，方便下次找到</h2><p>商品和教程会在这里更新。点「防失联」，跟着提示把 shuiyuai.com 加入收藏。</p></div>
