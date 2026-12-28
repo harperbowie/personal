@@ -4,6 +4,23 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="ChatGPT Plus、Gemini Pro 和 Muse 成品号汇总，附使用教程与注意事项。">
 <title>低价成品号汇总 · 水羽</title>
+<script id="sy-preload">
+// Request the first three views as soon as the document starts, before React.
+;(()=>{
+ if(window.SY_PREVIEW||location.protocol==='file:'||navigator.connection?.saveData||!navigator.onLine||document.hidden)return
+ const pending=window.syOpening=new Map()
+ function first(key,options){
+  try{const value=sessionStorage.getItem('sy-feed-v1:'+key);if(options.includes(value))return value}catch{}
+  return options[0]
+ }
+ for(const id of [first('product',['codex','claude','antigravity','grok-bot','minimax']),first('report',['hot','daily','weekly','monthly']),'news']){
+   const controller=new AbortController()
+   const timer=setTimeout(()=>controller.abort(),15500)
+   pending.set(id,fetch('/sy-data/'+id,{cache:'no-store',signal:controller.signal,priority:'low'})
+     .then(r=>r.ok?r.json():null).catch(()=>null).finally(()=>clearTimeout(timer)))
+ }
+})()
+</script>
 <style>
 :root{--ink:#1d1d1f;--muted:#62626a;--blue:#06c;--line:#e4e4e9;--paper:#f5f5f7;--ease:cubic-bezier(.22,.72,.16,1);scroll-behavior:smooth;scroll-padding-top:72px}
 *{box-sizing:border-box}
@@ -273,8 +290,8 @@ h1,h2,h3,.resource,.note{overflow-wrap:anywhere}
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 if (/^#(?:accounts?|guide)$/i.test(location.hash)) history.replaceState(history.state, '', location.pathname + location.search);
 </script>
-<link rel="stylesheet" href="/water/live.css?v=8">
-<script defer="" src="/water/live.js?v=8"></script>
+<link rel="stylesheet" href="/water/live.css?v=9">
+<script defer="" src="/water/live.js?v=9"></script>
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -494,7 +511,7 @@ const sources=items.map(item=>{
   if(!a)return;
   const urls=[a.href,...(item.dataset.backups||'').split(' ').filter(Boolean)];
   const ids=urls.map(url=>url.match(/^https:\/\/wzyp\.cn\/item\/([\w-]{3,80})\/?(?:[?#][^\s]*)?$/)?.[1]);
-  if(ids.every(Boolean))return {a,urls,ids};
+  if(ids.every(Boolean))return {a,urls,ids,originallyHidden:a.hidden};
 });
 function formatShopPrice(value){
   // Parse decimal currency without rounding a 9.xx price into the next tier.
@@ -532,9 +549,32 @@ function applyStock({items:stock,prices={}}){
   }
   filterCatalog();
 }
-let nextStockCheck=0, lastStock;
+let nextStockCheck=0,busyStock=false;
+const liveStatus=document.createElement('small')
+liveStatus.setAttribute('role','status')
+liveStatus.style.cssText='display:block;font-size:12px;color:#606c80;margin:8px 0'
+document.querySelector('#accounts .catalogbar')?.after(liveStatus)
+function stockFallback(){
+ for(const [i,item] of items.entries()){
+   if(!sources[i])continue;
+   const {a,urls}=sources[i]
+   if(!item.dataset.stock){
+     a.href=urls[0];a.hidden=sources[i].originallyHidden
+     if(!a.hidden)item.querySelector('.sold')?.remove()
+     else if(!item.querySelector('.sold'))a.insertAdjacentHTML('afterend','<span class="link buy sold">缺货</span>')
+   }
+   const price=item.querySelector('.price')
+   if(price?.dataset.fallback)price.textContent=price.dataset.fallback
+   searchText[i]=searchable(item)
+ }
+ filterCatalog()
+ liveStatus.textContent='暂时无法核实库存和价格，请以商品页为准。'
+}
 async function updateStock(){
-  if(document.hidden||Date.now()<nextStockCheck)return;
+  if(document.hidden||busyStock||Date.now()<nextStockCheck)return;
+  busyStock=true
+  let ok=false
+  liveStatus.textContent='正在核实库存和价格…'
   nextStockCheck=Date.now()+60000;
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),8000);
@@ -558,20 +598,12 @@ async function updateStock(){
       if(!data.list.length||!data.total||current*50>=Number(data.total))break;
     }
     if(!Object.keys(stock).length&&!Object.keys(prices).length)return;
-    const checked=Date.now(),seen=Object.create(null);
-    // A partial response must not erase a recent reading or extend its lifetime.
-    for(const id of Object.keys(stock))seen[id]=checked;
-    for(const [id,value] of Object.entries(lastStock?.items||{})){
-      const time=lastStock.seen?.[id]??lastStock.checked;
-      if(!(id in stock)&&checked-time<86400000&&typeof value==='boolean'){
-        stock[id]=value;seen[id]=time;
-      }
-    }
-    const data={items:stock,checked,seen};
-    lastStock=data;
-    applyStock({...data,prices});
-    localStorage.setItem('shop-stock',JSON.stringify(data));
-  }catch{}finally{clearTimeout(timer)}
+    const missing=sources.some((s,i)=>s&&!items[i].dataset.stock&&!s.ids.some(id=>stock[id]===true)&&!s.ids.every(id=>stock[id]===false))
+    if(missing)stockFallback()
+    applyStock({items:stock,prices})
+    liveStatus.textContent=missing?'部分库存暂未确认，请以商品页为准。':'库存核验于 '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false})
+    ok=true
+  }catch{}finally{clearTimeout(timer);busyStock=false;if(!ok)stockFallback()}
 }
 function filterCatalog() {
   const terms = find.value.toLowerCase().trim().split(/\s+/);
@@ -596,17 +628,14 @@ filters.forEach(b=> {
 });
 find.addEventListener('input',filterCatalog);
 filterCatalog();
-try{
-  const last=JSON.parse(localStorage.getItem('shop-stock'));
-  if(last&&Date.now()-last.checked<86400000){
-    for(const id of Object.keys(last.items))if(Date.now()-(last.seen?.[id]??last.checked)>=86400000)delete last.items[id];
-    lastStock=last;applyStock(last);
-  }
-}catch{}
+
 if(typeof AbortController!=='undefined'){
   updateStock();
   setInterval(updateStock,300000);
   document.addEventListener('visibilitychange',updateStock);
+  window.addEventListener('online',()=>{nextStockCheck=0;updateStock()})
+  document.querySelectorAll('[data-catalog]').forEach(b=>b.addEventListener('click',updateStock))
+  document.addEventListener('sy-shop',updateStock)
 }
 const dialog=document.getElementById('keep'),copyHome=document.getElementById('copyHome');
 document.getElementById('bookmark').addEventListener('click',()=>{

@@ -25,7 +25,7 @@ async function readCatalog() {
 var products = { codex: "Codex", claude: "Claude", antigravity: "Antigravity", "grok-bot": "Grok Bot", minimax: "MiniMax" };
 var boards = { overall: "\u7EFC\u5408", coding: "\u7F16\u7A0B", agentic: "\u667A\u80FD\u4F53", reasoning: "\u63A8\u7406", math: "\u6570\u5B66", knowledge: "\u77E5\u8BC6", design: "\u8BBE\u8BA1" };
 var endpoints = { hot: "hot-topics", news: "items", daily: "dailies/latest", weekly: "weeklies/latest", monthly: "monthlies/latest", ...Object.fromEntries(Object.keys(products).map((k) => [k, k + "-resets"])) };
-var ttl = (k) => k === "prompts" ? 1800 : k.startsWith("story-") ? 600 : Object.hasOwn(boards, k) ? 21600 : Object.hasOwn(products, k) ? 600 : k === "news" || k === "hot" ? 900 : 3600;
+var ttl = (k) => k === "prompts" ? 1800 : k.startsWith("story-") ? 600 : Object.hasOwn(boards, k) ? 21600 : Object.hasOwn(products, k) ? 120 : k === "hot" ? 180 : k === "news" ? 300 : 1800;
 function story(i) {
   return { id: i.storyPublicId, title: i.title, summary: i.summary, reason: i.reason, source: i.source?.name, date: i.publishedAt || i.latestAt, sources: i.sourceNames, count: i.sourceCount, link: i.links?.aihot };
 }
@@ -73,7 +73,28 @@ async function onRequestGet({ params, request, waitUntil }) {
   const previous = saved && await saved.json();
   const old = id && previous?.data?.id !== id ? null : previous;
   const send = (v) => Response.json(v, { headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
-  if (old && Date.now() - old.at < ttl(k) * 1e3) return send(old);
+  const age = old ? Date.now() - old.at : Infinity;
+  const limit = ttl(k) * 1e3;
+  const currentDay = !Object.hasOwn(products, k) || !old || Math.floor((old.at + 288e5) / 864e5) === Math.floor((Date.now() + 288e5) / 864e5);
+  if (old && age < limit && currentDay) {
+    if (age > limit * 0.8 && !id && k !== "prompts" && !Object.hasOwn(boards, k)) {
+      waitUntil(update().catch(() => {
+      }));
+    }
+    return send(old);
+  }
+  async function update() {
+    const v = k === "prompts" ? await readCatalog() : await pull(k, id);
+    if (id && v.data?.id !== id) throw Error("mismatched story");
+    if (k === "hot" && old?.data) {
+      const ids = old.data.map((x) => x.id);
+      await cache.put(keyFor("previous-hot-ids"), Response.json(ids, { headers: { "Cache-Control": "public,max-age=3600" } })).catch(() => {
+      });
+    }
+    waitUntil(cache.put(key, Response.json(v, { headers: { "Cache-Control": "public,max-age=86400" } })).catch(() => {
+    }));
+    return v;
+  }
   try {
     if (story2 && !old) {
       const latest = await hotList();
@@ -82,16 +103,7 @@ async function onRequestGet({ params, request, waitUntil }) {
         if (!recent || !(await recent.json()).includes(id)) return missing();
       }
     }
-    const v = k === "prompts" ? await readCatalog() : await pull(k, id);
-    if (id && v.data?.id !== id) throw Error("mismatched story");
-    if (k === "hot" && old?.data) {
-      const ids = old.data.map((x) => x.id);
-      waitUntil(cache.put(keyFor("previous-hot-ids"), Response.json(ids, { headers: { "Cache-Control": "public,max-age=3600" } })).catch(() => {
-      }));
-    }
-    waitUntil(cache.put(key, Response.json(v, { headers: { "Cache-Control": "public,max-age=86400" } })).catch(() => {
-    }));
-    return send(v);
+    return send(await update());
   } catch (e) {
     return old ? send({ ...old, stale: true }) : Response.json({ unavailable: true, reason: /^\d{3}$/.test(e.message) ? "source-" + e.message : e.name }, { status: 503 });
   }
