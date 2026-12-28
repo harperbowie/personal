@@ -1,0 +1,66 @@
+// work/web/online/data.mjs
+var products = { codex: "Codex", claude: "Claude", antigravity: "Antigravity", "grok-bot": "Grok Bot", minimax: "MiniMax" };
+var boards = { overall: "\u7EFC\u5408", coding: "\u7F16\u7A0B", agentic: "\u667A\u80FD\u4F53", reasoning: "\u63A8\u7406", math: "\u6570\u5B66", knowledge: "\u77E5\u8BC6", design: "\u8BBE\u8BA1" };
+var endpoints = { hot: "hot-topics", news: "items", daily: "dailies/latest", weekly: "weeklies/latest", monthly: "monthlies/latest", ...Object.fromEntries(Object.keys(products).map((k) => [k, k + "-resets"])) };
+var ttl = (k) => k.startsWith("story-") ? 600 : Object.hasOwn(boards, k) ? 21600 : Object.hasOwn(products, k) ? 600 : k === "news" || k === "hot" ? 900 : 3600;
+function story(i) {
+  return { id: i.storyPublicId, title: i.title, summary: i.summary, reason: i.reason, source: i.source?.name, date: i.publishedAt || i.latestAt, sources: i.sourceNames, count: i.sourceCount, link: i.links?.aihot };
+}
+function adapt(k, v) {
+  if (k.startsWith("story-")) return { id: v.story.publicId, digest: v.story.digest || v.story.reports[0]?.summary || v.story.latest, reports: v.story.reports.slice(0, 6).map(story) };
+  if (Object.hasOwn(boards, k)) {
+    let b = JSON.parse(v.result.content[0].text);
+    if (!b.leaderboard?.length || b.category !== k) throw Error("board");
+    return b.leaderboard.map((m) => [m.rank, m.model, m.maker, m.category_score, m.context_tokens, m.input_price_per_m, m.output_price_per_m, m.category_score_unit]);
+  }
+  if (Object.hasOwn(products, k)) {
+    return { today: v.today, verified: v.monitor?.lastVerifiedAt || v.checkedAt, events: v.events.map((e) => {
+      let p = e.presentation || {}, done = !!(p.startedAt || e.status === "confirmed"), time = e.occurredOn || p.startedAt || e.confirmedAt || e.schedule?.through || e.schedule?.from || p.reportedAt || e.createdAt;
+      return { time, done, credit: e.type === "reset_credit", title: e.title, expired: p.expired, scope: [p.audienceZh || p.scopeLabel || e.scope, p.exceptionsZh].filter(Boolean).join(" \xB7 "), when: e.schedule?.label || e.estimate?.label, note: e.estimate?.reason, posts: (e.posts || []).map((a) => ({ by: a.author, date: a.publishedAt, zh: a.fullText || a.text, en: a.fullOriginalText || a.originalText })) };
+    }) };
+  }
+  if (k === "news" || k === "hot") return v.items.slice(0, 50).map(story);
+  const r = v.report;
+  return { issue: r.date || r.month || r.week, title: r.headline || r.lead?.title, summary: r.overview || r.lead?.leadParagraph, link: r.attribution?.url || r.links?.aihot, sections: r.sections.map((s) => ({ title: s.label, items: s.items.map(story) })) };
+}
+async function pull(k, storyId) {
+  const board = Object.hasOwn(boards, k);
+  const r = await fetch(board ? "https://api.llmbenchmark.ai/mcp" : "https://aihot.news/api/v1/" + (storyId ? "stories/" + storyId : endpoints[k]), { redirect: "error", signal: AbortSignal.timeout(15e3), headers: { "User-Agent": "ShuiyuAI/1.0 (+https://shuiyuai.com)", Accept: "application/json" + (board ? ", text/event-stream" : ""), ...board ? { "Content-Type": "application/json" } : {} }, ...board ? { method: "POST", body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "get_leaderboard", arguments: { category: k, limit: 50 } } }) } : {} });
+  if (!r.ok) throw Error(String(r.status));
+  const raw = await r.text();
+  const payload = raw.startsWith("event:") || raw.startsWith("data:") ? raw.split(/\r?\n/).find((x) => x.startsWith("data:") && x.includes("result")).slice(5) : raw;
+  return { at: Date.now(), data: adapt(k, JSON.parse(payload)) };
+}
+async function onRequestGet({ params, request, waitUntil }) {
+  const k = params.key;
+  const detail = /^story-([1-9]|10)$/.exec(k);
+  if (!detail && !Object.hasOwn(endpoints, k) && !Object.hasOwn(boards, k)) return new Response(null, { status: 404 });
+  const cache = caches.default, key = new Request(new URL("/sy-data/" + k + "?v=1", request.url));
+  const saved = await cache.match(key).catch(() => null);
+  const old = saved && await saved.json();
+  const send = (v) => Response.json(v, { headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
+  if (old && Date.now() - old.at < ttl(k) * 1e3) return send(old);
+  try {
+    let id;
+    if (detail) {
+      const hot = await (await onRequestGet({ request, params: { key: "hot" }, waitUntil })).json();
+      id = hot.data?.[Number(detail[1]) - 1]?.id;
+      if (!/^[a-f0-9-]{36}$/.test(id)) throw Error();
+    }
+    const v = await pull(k, id);
+    waitUntil(cache.put(key, Response.json(v, { headers: { "Cache-Control": "public,max-age=86400" } })).catch(() => {
+    }));
+    return send(v);
+  } catch {
+    return old ? send({ ...old, stale: true }) : Response.json({ unavailable: true }, { status: 503 });
+  }
+}
+export {
+  adapt,
+  boards,
+  endpoints,
+  onRequestGet,
+  products,
+  pull,
+  ttl
+};
