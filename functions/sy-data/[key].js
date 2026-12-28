@@ -56,21 +56,39 @@ async function pull(k, storyId) {
 }
 async function onRequestGet({ params, request, waitUntil }) {
   const k = params.key;
-  const detail = /^story-([1-9]|10)$/.exec(k);
-  if (k !== "prompts" && !detail && !Object.hasOwn(endpoints, k) && !Object.hasOwn(boards, k)) return new Response(null, { status: 404 });
-  const cache = caches.default, key = new Request(new URL("/sy-data/" + k + "?v=1", request.url));
+  const rank = /^story-([1-9]|10)$/.exec(k);
+  const story2 = /^story-([a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12})$/.exec(k);
+  const missing = () => Response.json({ unavailable: true }, { status: 404, headers: { "Cache-Control": "no-store" } });
+  if (!rank && !story2 && k !== "prompts" && !Object.hasOwn(endpoints, k) && !Object.hasOwn(boards, k)) return missing();
+  let id = story2?.[1];
+  const hotList = async () => await (await onRequestGet({ request, params: { key: "hot" }, waitUntil })).json();
+  if (rank) {
+    id = (await hotList()).data?.[Number(rank[1]) - 1]?.id;
+    if (!id || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id)) return missing();
+  }
+  const cache = caches.default;
+  const keyFor = (name) => new Request(new URL("/sy-data/" + name + "?v=1", request.url));
+  const key = keyFor(id ? "story-" + id : k);
   const saved = await cache.match(key).catch(() => null);
-  const old = saved && await saved.json();
+  const previous = saved && await saved.json();
+  const old = id && previous?.data?.id !== id ? null : previous;
   const send = (v) => Response.json(v, { headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
   if (old && Date.now() - old.at < ttl(k) * 1e3) return send(old);
   try {
-    let id;
-    if (detail) {
-      const hot = await (await onRequestGet({ request, params: { key: "hot" }, waitUntil })).json();
-      id = hot.data?.[Number(detail[1]) - 1]?.id;
-      if (!/^[a-f0-9-]{36}$/.test(id)) throw Error();
+    if (story2 && !old) {
+      const latest = await hotList();
+      if (!latest.data?.some((x) => x.id === id)) {
+        const recent = await cache.match(keyFor("previous-hot-ids"));
+        if (!recent || !(await recent.json()).includes(id)) return missing();
+      }
     }
     const v = k === "prompts" ? await readCatalog() : await pull(k, id);
+    if (id && v.data?.id !== id) throw Error("mismatched story");
+    if (k === "hot" && old?.data) {
+      const ids = old.data.map((x) => x.id);
+      waitUntil(cache.put(keyFor("previous-hot-ids"), Response.json(ids, { headers: { "Cache-Control": "public,max-age=3600" } })).catch(() => {
+      }));
+    }
     waitUntil(cache.put(key, Response.json(v, { headers: { "Cache-Control": "public,max-age=86400" } })).catch(() => {
     }));
     return send(v);
