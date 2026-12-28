@@ -203,6 +203,71 @@ h1,h2,h3,.resource,.note{overflow-wrap:anywhere}
 
 
 </style>
+<style id="desktop-accounts">
+@media (min-width: 981px) {
+  #sy-home {container-type:inline-size;background:#f6f7f9;color:#192b40}
+  #sy-home .wrap {width:min(94%,1520px)}
+  #sy-home header {background:#fff;border-bottom:1px solid #e7ebf0}
+  #sy-home header .wrap {height:56px}
+  #sy-home .hero {margin:20px auto 0;width:min(94%,1520px);border:1px solid #dfe8f5;border-radius:22px;background:linear-gradient(110deg,#fff 15%,#f0f6ff 65%,#e4edff)}
+  #sy-home .hero .wrap {width:100%;min-height:0;grid-template-columns:62% 38%;padding:22px 4%}
+  #sy-home h1 {color:#152941;font-size:clamp(32px,3.25cqw,48px);margin-bottom:12px}
+  #sy-home .intro p {font-size:15px;max-width:46em;line-height:1.7}
+  #sy-home .intro strong {display:inline;margin-right:5px}
+  #sy-home .actions {margin-top:18px;font-size:15px}
+  #sy-home .play {background:#1263cf;padding:10px 18px}
+  #sy-home .stage {width:min(96%,325px);justify-self:center}
+  #sy-home main {padding:26px 0;background:transparent}
+  #sy-home main>.wrap {display:grid;grid-template-columns:minmax(0,1.72fr) minmax(0,1fr);gap:24px;align-items:start}
+  #sy-home #guide {grid-area:1/2;margin:0}
+  #sy-home #accounts {grid-area:1/1}
+  #sy-home .savepoint {grid-column:1/-1;margin:0}
+  #sy-home h2 {font-size:23px;letter-spacing:0}
+  #sy-home .rate {font-size:13px}
+  #sy-home #guide .heading,#sy-home #accounts .heading {margin-bottom:14px}
+  #sy-home .catalogbar {margin-top:14px;gap:10px}
+  #sy-home .filters button {min-width:0;padding:7px 12px}
+  #sy-home .finder {flex:1;min-width:145px;max-width:250px;height:40px}
+  #sy-home .finder input {font-size:14px}
+  #sy-home .order-tip {position:static;padding:14px 18px;gap:8px;border-radius:15px;background:#fff8ed}
+  #sy-home .order-tip strong {font-size:15px}
+  #sy-home .order-tip p {font-size:13px;line-height:1.6;white-space:normal}
+  #sy-home .sheet,#sy-home .notes,#sy-home .resource {border:1px solid #e1e6ee;border-radius:16px;box-shadow:0 2px 6px #152e5003}
+  #sy-home .sheet {padding:0 22px}
+  #sy-home .item {padding:17px 0;gap:16px;min-height:96px}
+  #sy-home .item .app {width:46px;height:46px}
+  #sy-home .item h3 {font-size:17px}
+  #sy-home .price {font-size:18px}
+  #sy-home .resources {grid-template-columns:1fr;gap:10px}
+  #sy-home .resource {padding:15px 18px;gap:14px}
+  #sy-home .resource h3,#sy-home .notes h3 {font-size:15px}
+  #sy-home .resource .app {width:42px;height:42px}
+  #sy-home .resource p {margin-top:2px;font-size:13px}
+  #sy-home .notes {margin-top:14px;padding:3px 20px}
+  #sy-home .notes article {display:block;padding:14px 0}
+  #sy-home .notes article p {font-size:14px;line-height:1.7;margin-top:5px}
+  #sy-home .notes article img {margin:10px auto 0;width:min(100%,340px)}
+  #sy-home .foot {padding-block:16px}
+  #sy-home #accounts,#sy-home #guide {scroll-margin-top:78px}
+  #sy-home #accounts:not(:has(.item[hidden])) {align-self:stretch;display:flex;flex-direction:column}
+  #sy-home .sheet:not(:has(.item[hidden])) {display:flex;flex-direction:column;flex:auto}
+  #sy-home .sheet:not(:has(.item[hidden])) .item {flex:auto}
+  #sy-home #accounts:has(.item[hidden]) {position:sticky;top:76px}
+  #sy-home .stage .back span {font-size:clamp(19px,2.1cqw,27px)}
+  #sy-home .stage .back small {font-size:clamp(12px,1.2cqw,15px)}
+  @container (max-width:1000px) {
+    #sy-home main>.wrap {gap:16px;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+    #sy-home .finder {min-width:100%;max-width:none}
+    #sy-home .sheet,#sy-home .notes {padding-inline:14px}
+    #sy-home .item {gap:10px}
+    #sy-home .item .app {width:36px;height:36px}
+    #sy-home .item h3 {font-size:15px}
+    #sy-home .buy {padding:7px 11px}
+    #sy-home .filters {width:100%}
+    #sy-home .filters button {flex:auto;padding-inline:5px}
+  }
+}
+</style>
 <style id="noticeColors" data-bg="#e6f8ed">#notice.bulletin{background:#e6f8ed;color:#1e503a;border-color:#bce8cf}#notice.bulletin b{color:#107042}#notice.bulletin .wrap+.wrap{border-color:#bce8cf}</style>
 <script>
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
