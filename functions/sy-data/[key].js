@@ -25,7 +25,7 @@ function adapt(k, v) {
 }
 async function pull(k, storyId) {
   const board = Object.hasOwn(boards, k);
-  const r = await fetch(board ? "https://api.llmbenchmark.ai/mcp" : "https://aihot.news/api/v1/" + (storyId ? "stories/" + storyId : endpoints[k]), { redirect: "error", signal: AbortSignal.timeout(15e3), headers: { "User-Agent": "ShuiyuAI/1.0 (+https://shuiyuai.com)", Accept: "application/json" + (board ? ", text/event-stream" : ""), ...board ? { "Content-Type": "application/json" } : {} }, ...board ? { method: "POST", body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "get_leaderboard", arguments: { category: k, limit: 50 } } }) } : {} });
+  const r = await fetch(board ? "https://api.llmbenchmark.ai/mcp" : "https://aihot.news/api/v1/" + (storyId ? "stories/" + storyId : endpoints[k]), { redirect: "manual", ...typeof AbortSignal.timeout === "function" ? { signal: AbortSignal.timeout(15e3) } : {}, headers: { "User-Agent": "ShuiyuAI/1.0 (+https://shuiyuai.com)", Accept: "application/json" + (board ? ", text/event-stream" : ""), ...board ? { "Content-Type": "application/json" } : {} }, ...board ? { method: "POST", body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "get_leaderboard", arguments: { category: k, limit: 50 } } }) } : {} });
   if (!r.ok) throw Error(String(r.status));
   const raw = await r.text();
   const payload = raw.startsWith("event:") || raw.startsWith("data:") ? raw.split(/\r?\n/).find((x) => x.startsWith("data:") && x.includes("result")).slice(5) : raw;
@@ -51,8 +51,8 @@ async function onRequestGet({ params, request, waitUntil }) {
     waitUntil(cache.put(key, Response.json(v, { headers: { "Cache-Control": "public,max-age=86400" } })).catch(() => {
     }));
     return send(v);
-  } catch {
-    return old ? send({ ...old, stale: true }) : Response.json({ unavailable: true }, { status: 503 });
+  } catch (e) {
+    return old ? send({ ...old, stale: true }) : Response.json({ unavailable: true, reason: /^\d{3}$/.test(e.message) ? "source-" + e.message : e.name }, { status: 503 });
   }
 }
 export {
