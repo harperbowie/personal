@@ -1,8 +1,31 @@
-// work/web/online/data.mjs
+// catalog.mjs
+function extract(html) {
+  const chunks = [...html.matchAll(/streamController\.enqueue\(("(?:[^"\\]|\\.)*")\)/g)];
+  const a = JSON.parse(chunks.map((m) => JSON.parse(m[1])).join("").trim().split("\n")[0]);
+  const get = (obj, name) => a[obj?.["_" + a.indexOf(name)]];
+  const refs = get(get(get(a[0], "loaderData"), "prompts-frame"), "prompts");
+  if (!Array.isArray(refs) || refs.length < 28 || refs.length > 1500) throw Error("catalog");
+  const groups = { learn: "\u5B66\u4E60", think: "\u601D\u8FA8", self: "\u8BA4\u8BC6\u81EA\u5DF1", coding: "Coding" };
+  const seen = /* @__PURE__ */ new Set();
+  return refs.map((i) => {
+    const field = (name) => get(a[i], name);
+    const slug = field("slug"), title = field("title"), body = field("text"), category = field("category");
+    if (![slug, title, body, category].every((v) => typeof v === "string" && v.trim()) || !/^[\w-]{1,120}$/.test(slug) || seen.has(slug) || body.length > 1e5) throw Error("invalid entry");
+    seen.add(slug);
+    return { slug, title, body, group: Object.hasOwn(groups, category) ? groups[category] : category, what: field("what") || "", keywords: field("keywords") || "" };
+  });
+}
+async function readCatalog() {
+  const r = await fetch("https://aihot.news/prompts", { redirect: "manual", headers: { Accept: "text/html", "User-Agent": "ShuiyuAI/1.0 (+https://shuiyuai.com)" }, ...typeof AbortSignal.timeout === "function" ? { signal: AbortSignal.timeout(15e3) } : {} });
+  if (!r.ok) throw Error(String(r.status));
+  return { at: Date.now(), data: extract(await r.text()) };
+}
+
+// data.mjs
 var products = { codex: "Codex", claude: "Claude", antigravity: "Antigravity", "grok-bot": "Grok Bot", minimax: "MiniMax" };
 var boards = { overall: "\u7EFC\u5408", coding: "\u7F16\u7A0B", agentic: "\u667A\u80FD\u4F53", reasoning: "\u63A8\u7406", math: "\u6570\u5B66", knowledge: "\u77E5\u8BC6", design: "\u8BBE\u8BA1" };
 var endpoints = { hot: "hot-topics", news: "items", daily: "dailies/latest", weekly: "weeklies/latest", monthly: "monthlies/latest", ...Object.fromEntries(Object.keys(products).map((k) => [k, k + "-resets"])) };
-var ttl = (k) => k.startsWith("story-") ? 600 : Object.hasOwn(boards, k) ? 21600 : Object.hasOwn(products, k) ? 600 : k === "news" || k === "hot" ? 900 : 3600;
+var ttl = (k) => k === "prompts" ? 1800 : k.startsWith("story-") ? 600 : Object.hasOwn(boards, k) ? 21600 : Object.hasOwn(products, k) ? 600 : k === "news" || k === "hot" ? 900 : 3600;
 function story(i) {
   return { id: i.storyPublicId, title: i.title, summary: i.summary, reason: i.reason, source: i.source?.name, date: i.publishedAt || i.latestAt, sources: i.sourceNames, count: i.sourceCount, link: i.links?.aihot };
 }
@@ -34,7 +57,7 @@ async function pull(k, storyId) {
 async function onRequestGet({ params, request, waitUntil }) {
   const k = params.key;
   const detail = /^story-([1-9]|10)$/.exec(k);
-  if (!detail && !Object.hasOwn(endpoints, k) && !Object.hasOwn(boards, k)) return new Response(null, { status: 404 });
+  if (k !== "prompts" && !detail && !Object.hasOwn(endpoints, k) && !Object.hasOwn(boards, k)) return new Response(null, { status: 404 });
   const cache = caches.default, key = new Request(new URL("/sy-data/" + k + "?v=1", request.url));
   const saved = await cache.match(key).catch(() => null);
   const old = saved && await saved.json();
@@ -47,7 +70,7 @@ async function onRequestGet({ params, request, waitUntil }) {
       id = hot.data?.[Number(detail[1]) - 1]?.id;
       if (!/^[a-f0-9-]{36}$/.test(id)) throw Error();
     }
-    const v = await pull(k, id);
+    const v = k === "prompts" ? await readCatalog() : await pull(k, id);
     waitUntil(cache.put(key, Response.json(v, { headers: { "Cache-Control": "public,max-age=86400" } })).catch(() => {
     }));
     return send(v);
