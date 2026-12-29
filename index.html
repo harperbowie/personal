@@ -655,59 +655,70 @@ function stockFallback(){
  filterCatalog()
  liveStatus.textContent='暂时无法核实库存和价格，请以商品页为准。'
 }
-async function updateStock(){
+const stockKey='sy-public-stock-v1'
+let lastStock=null,retryTimer
+try{lastStock=JSON.parse(sessionStorage.getItem(stockKey))}catch{}
+function stockTime(at){
+  return new Date(at).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false})
+}
+function stockUnavailable(){
+  stockFallback()
+  const age=Date.now()-lastStock?.at
+  if(age>=0&&age<600000&&lastStock.items&&lastStock.prices){
+    applyStock(lastStock)
+    liveStatus.textContent='上次核验 '+stockTime(lastStock.at)+' · 以商品页为准'
+  }
+  const retry=document.createElement('button')
+  retry.type='button'
+  retry.textContent='重新核验'
+  retry.style.cssText='color:#06c;padding:6px 0 6px 8px;font-size:14px'
+  retry.onclick=()=>{nextStockCheck=0;updateStock()}
+  liveStatus.append(retry)
+}
+async function updateStock(retrying=false){
   if(document.hidden||busyStock||Date.now()<nextStockCheck)return;
+  clearTimeout(retryTimer)
   busyStock=true
   let ok=false
   liveStatus.textContent='正在核实库存和价格…'
   nextStockCheck=Date.now()+60000;
-  async function direct(){
-    const controller=new AbortController();
-    const timer=setTimeout(()=>controller.abort(),8000);
-    try{
-      const stock=Object.create(null),prices=Object.create(null);
-      for(let current=1;current<=4;current++){
-        const r=await fetch('https://wzyp.cn/shopApi/Shop/goodsList',{
-          method:'POST',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:controller.signal,
-          headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({token:'ZAMF2V9I',keywords:'',category_id:'',goods_type:'card',current,pageSize:50})
-        });
-        if(!r.ok)return;
-        const {code,data}=await r.json();
-        if(+code!==1||!Array.isArray(data?.list))return;
-        for(const row of data.list){
-          if(!/^[\w-]{3,80}$/.test(row.goods_key))continue;
-          if(formatShopPrice(row.price))prices[row.goods_key]=row.price;
-          const count=row.extend?.stock_count;
-          if(/^\d+$/.test(String(count)))stock[row.goods_key]=Number(count)>0;
-        }
-        if(!data.list.length||!data.total||current*50>=Number(data.total))break;
-      }
-      if(!Object.keys(stock).length)return;
-
-      return {items:stock,prices,at:Date.now()}
-    }finally{clearTimeout(timer)}
-  }
-  async function sameOrigin(){
-    const controller=new AbortController()
-    const timer=setTimeout(()=>controller.abort(),5500)
-    try{
-      const r=await fetch('/sy-data/stock',{cache:'no-store',credentials:'omit',signal:controller.signal})
-      if(!r.ok)return
-      const d=await r.json()
-      if(d?.items&&d.prices&&Number.isFinite(d.at)&&sources.some(s=>s?.ids.some(id=>typeof d.items[id]==='boolean')))return d
-    }finally{clearTimeout(timer)}
-  }
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),8000);
   try{
-    const result=await sameOrigin().catch(()=>null)||await direct()
-    if(!result)return
-    const {items:stock,prices,at}=result
+    const stock=Object.create(null),prices=Object.create(null);
+    for(let current=1;current<=4;current++){
+      const r=await fetch('https://wzyp.cn/shopApi/Shop/goodsList',{
+        method:'POST',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:controller.signal,
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({token:'ZAMF2V9I',keywords:'',category_id:'',goods_type:'card',current,pageSize:50})
+      });
+      if(!r.ok)return;
+      const {code,data}=await r.json();
+      if(+code!==1||!Array.isArray(data?.list))return;
+      for(const row of data.list){
+        if(!/^[\w-]{3,80}$/.test(row.goods_key))continue;
+        if(formatShopPrice(row.price))prices[row.goods_key]=row.price;
+        const count=row.extend?.stock_count;
+        if(/^\d+$/.test(String(count)))stock[row.goods_key]=Number(count)>0;
+      }
+      if(!data.list.length||!data.total||current*50>=Number(data.total))break;
+    }
+    if(!sources.some(s=>s?.ids.some(id=>typeof stock[id]==='boolean')))return;
     const missing=sources.filter((s,i)=>s&&!items[i].dataset.stock&&!s.ids.some(id=>stock[id]===true)&&!s.ids.every(id=>stock[id]===false)).length
     if(missing)stockFallback()
     applyStock({items:stock,prices})
-    liveStatus.textContent='库存核验于 '+new Date(at).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false})+(missing?' · '+missing+' 款未核实':'')
+    lastStock={items:stock,prices,at:Date.now()}
+    try{sessionStorage.setItem(stockKey,JSON.stringify(lastStock))}catch{}
+    liveStatus.textContent='库存核验于 '+stockTime(lastStock.at)+(missing?' · '+missing+' 款未核实':'')
     ok=true
-  }catch{}finally{busyStock=false;if(!ok)stockFallback()}
+  }catch{}finally{
+    clearTimeout(timer)
+    busyStock=false
+    if(!ok){
+      stockUnavailable()
+      if(retrying!==true)retryTimer=setTimeout(()=>{nextStockCheck=0;updateStock(true)},30000)
+    }
+  }
 }
 function filterCatalog() {
   const terms = find.value.toLowerCase().trim().split(/\s+/);
