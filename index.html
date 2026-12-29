@@ -5,7 +5,7 @@
 <meta name="description" content="ChatGPT Plus、Gemini Pro 和 Muse 成品号汇总，附使用教程与注意事项。">
 <title>低价成品号汇总 · 水羽</title>
 <script id="sy-preload">
-// Request the first three views as soon as the document starts, before React.
+// Start all reset feeds and the selected news feeds as soon as the document starts, before React.
 ;(()=>{
  if(window.SY_PREVIEW||location.protocol==='file:'||navigator.connection?.saveData||!navigator.onLine||document.hidden)return
  const pending=window.syOpening=new Map()
@@ -13,7 +13,8 @@
   try{const value=sessionStorage.getItem('sy-feed-v1:'+key);if(options.includes(value))return value}catch{}
   return options[0]
  }
- for(const id of [first('product',['codex','claude','antigravity','grok-bot','minimax']),first('report',['hot','daily','weekly','monthly']),'news']){
+ const products=['codex','claude','antigravity','grok-bot','minimax']
+ for(const id of new Set([first('product',products),...products,first('report',['hot','daily','weekly','monthly']),'news'])){
    const controller=new AbortController()
    const timer=setTimeout(()=>controller.abort(),15500)
    pending.set(id,fetch('/sy-data/'+id,{cache:'no-store',signal:controller.signal,priority:'low'})
@@ -291,7 +292,7 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 if (/^#(?:accounts?|guide)$/i.test(location.hash)) history.replaceState(history.state, '', location.pathname + location.search);
 </script>
 <link rel="stylesheet" href="/water/live.css?v=14">
-<script defer="" src="/water/live.js?v=14"></script>
+<script defer="" src="/water/live.js?v=15"></script>
 <style>
 .item button.buy:has(+a[hidden]){display:none}
 #order-check{margin:auto;width:min(396px,92%);border:none;border-radius:22px;padding:24px;color:#1d1d1f}
