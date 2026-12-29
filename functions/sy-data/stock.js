@@ -4,12 +4,12 @@ export async function readStock(signal){
   const items=Object.create(null),prices=Object.create(null)
   for(let current=1;current<=4;current++){
     const r=await fetch(endpoint,{
-      method:'POST',redirect:'error',signal,
-      headers:{'Content-Type':'application/json',Accept:'application/json'},
+      method:'POST',redirect:'manual',signal,
+      headers:{'Content-Type':'application/json',Accept:'application/json','User-Agent':'ShuiyuAI/1.0 (+https://shuiyuai.com)','Origin':'https://shuiyuai.com'},
       body:JSON.stringify({token:'ZAMF2V9I',keywords:'',category_id:'',goods_type:'card',current,pageSize:50})
     })
     if(!r.ok)throw Error(String(r.status))
-    const {code,data}=await r.json()
+    const {code,data}=await r.json().catch(()=>{throw Error('not-json')})
     if(+code!==1||!Array.isArray(data?.list))throw Error('invalid')
     for(const row of data.list){
       const id=row.goods_key
@@ -37,6 +37,6 @@ export async function onRequest({request,waitUntil}){
     waitUntil(cache.put(key,Response.json(data,{headers:{'Cache-Control':'public, max-age=20'}})).catch(()=>{}))
     return send(data)
   }catch(e){
-    return Response.json({unavailable:true,reason:/^\d{3}$/.test(e.message)?'source-'+e.message:'unavailable'},{status:503,headers:{'Cache-Control':'no-store'}})
+    return Response.json({unavailable:true,reason:/^\d{3}$/.test(e.message)?'source-'+e.message:['not-json','invalid','empty'].includes(e.message)?e.message:e.name},{status:503,headers:{'Cache-Control':'no-store'}})
   }finally{clearTimeout(timer)}
 }
