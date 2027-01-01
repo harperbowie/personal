@@ -298,9 +298,9 @@ if (/^#(?:accounts?|guide)$/i.test(location.hash)) history.replaceState(history.
 <style>
 .stock-init .item:not([data-stock]) .sold{visibility:hidden}
 .item .buy.unverified{background:#f1f1f4;color:#585866;pointer-events:none}
-.stock-init .item:not([data-stock]) a.buy,.item .buy.checking{font-size:0;gap:0}
-.stock-init .item:not([data-stock]) a.buy svg,.item .buy.checking svg{display:none}
-.stock-init .item:not([data-stock]) a.buy:before,.item .buy.checking:before{content:"核实中";font-size:13px}
+.item .buy.checking{font-size:0;gap:0}
+.item .buy.checking svg{display:none}
+.item .buy.checking:before{content:"核实中";font-size:13px}
 #order-check{margin:auto;width:min(396px,92%);border:none;border-radius:22px;padding:24px;color:#1d1d1f}
 #order-check::backdrop{background:#12182066}
 #order-check h2{font-size:21px}
@@ -310,12 +310,50 @@ if (/^#(?:accounts?|guide)$/i.test(location.hash)) history.replaceState(history.
 #order-check button:last-child{background:#06c;color:white;flex:2}
 #order-check [role=alert]{color:#903800}
 </style><style>
-#learn{display:flex;width:100%;align-items:center;text-align:left;gap:13px;padding:15px 18px;background:white;border:1px solid #d9e2ef;border-radius:17px;margin:16px 0;color:#06c}
-#learn:hover{background:#f7fbff}
+#learn{display:flex;width:100%;align-items:center;text-align:left;gap:13px;padding:15px 18px;background:linear-gradient(110deg,#e5f1ff,#f0f6ff);border:1px solid #bcd8ff;border-radius:17px;margin:16px 0;color:#0659b4}
+#learn:hover{background:#dcecff}
+#learn>svg{width:40px;height:40px;padding:5px;border-radius:50%;background:#066acf;color:white;flex:none}
 #learn b,#learn small{display:block}
-#learn b{font-size:16px;color:#1d1d1f}
-#learn small{font-size:13px;color:#62626a;margin-top:2px}
-#learn span:last-child{margin-left:auto;font-size:26px}
+#learn b{font-size:17px;color:#073c79}
+#learn small{font-size:13px;color:#365477;margin-top:2px}
+#learn span:last-child{margin-left:auto;font-size:26px;padding-left:0}
+.sheet .item a.buy{display:none}
+#buy-guide{width:min(460px,94%);max-height:92vh;max-height:92dvh;overscroll-behavior:contain;margin:auto;padding:24px;border:0;border-radius:24px;color:#182232;background:white;box-shadow:0 24px 80px #071e4930;overflow-wrap:anywhere}
+#buy-guide::backdrop{background:#0a183467}
+body:has(#buy-guide[open]){overflow:hidden}
+#buy-guide .tour-head,#buy-guide .tour-actions,#buy-guide .tour-resource{display:flex;align-items:center;gap:12px}
+#buy-guide .tour-head{justify-content:space-between;color:#075bb9;font-size:13px;font-weight:600}
+#buy-guide .tour-head span{display:flex;align-items:center;gap:6px}
+#buy-guide .tour-head span:before{content:"";width:28px;height:5px;border-radius:4px;background:#0874df;box-shadow:32px 0 #dfebfa;margin-right:32px}
+#tour-close{width:36px;height:36px;border-radius:50%;background:#f1f4f8;color:#34415a;font-size:21px;line-height:1}
+#tour-title{font-size:24px;line-height:1.35;margin-top:8px;letter-spacing:-.02em}
+#tour-item{font-size:14px;color:#556376;margin:5px 0 17px}
+#buy-guide .tour-resource{border-radius:16px;background:#eaf4ff;border:1px solid #cce3ff;padding:14px;color:#074d9c;text-decoration:none;line-height:1.5}
+#buy-guide .tour-resource:hover{background:#dfedff}
+#buy-guide .tour-resource svg:first-child{padding:10px;background:#066acd;border-radius:50%;color:white;flex:none}
+#buy-guide .tour-resource svg:last-child{flex:none;margin-left:auto}
+#buy-guide .tour-resource small{display:block;color:#385d85;font-size:13px}
+#buy-guide ol{list-style:none;padding:0;margin:20px 0 12px;counter-reset:step}
+#buy-guide li{counter-increment:step;position:relative;padding-left:34px;margin:14px 0}
+#buy-guide li:before{content:counter(step);position:absolute;left:0;top:0;width:23px;line-height:23px;text-align:center;color:#0658ac;background:#e8f2ff;border-radius:50%;font-size:13px;font-weight:650}
+#buy-guide li b{font-size:16px}
+#buy-guide li p{font-size:14px;line-height:1.6;margin:3px 0 0;color:#44536a;white-space:pre-line}
+#tour-more{color:#065cb8;font-weight:550;font-size:14px;padding:8px 0;text-align:left}
+#buy-guide .tour-actions{margin-top:12px;border-top:1px solid #e1e7ed;padding-top:17px}
+#buy-guide .tour-actions button{border-radius:24px;min-height:46px;padding:10px 12px;font-size:15px;font-weight:600}
+#tour-exit{background:#f1f4f8;flex:1}
+#tour-next{background:#0665c9;color:white;flex:2.5}
+#tour-next:hover{background:#004f9f}
+#buy-guide [role=alert]{color:#973d00;margin-top:10px}
+#buy-guide button:disabled{background:#e6e6e9;color:#62626a;cursor:not-allowed}
+#order-check .tour-progress{color:#075bb9;font-size:13px;font-weight:600;margin:0 0 8px}
+@media(max-width:380px),(max-height:620px){
+ #buy-guide{padding:16px;border-radius:19px}
+ #tour-title{font-size:21px;margin-top:4px}
+ #buy-guide ol{margin:12px 0 6px}
+ #buy-guide li{margin:10px 0}
+ #buy-guide .tour-actions{margin-top:8px;padding-top:12px}
+}
 #order-check{width:min(430px,94%);max-height:92dvh;overscroll-behavior:contain}
 #order-check #which{color:#62626a;margin:4px 0 18px}
 #order-check p{margin:4px 0 14px;line-height:1.55}
@@ -481,7 +519,23 @@ body:has(#order-check[open]){overflow:hidden}
 <div><h2 id="keepTitle">收藏水羽</h2><p>方便下次访问 shuiyuai.com</p></div>
 <button class="primary link" type="button" id="bookmark" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.1 6.5 7.2 1-5.2 5 1.3 7.1L12 18l-6.4 3.6 1.3-7.1-5.2-5 7.2-1Z"></path></svg>收藏本站</button>
 </section>
+<noscript><p class="note">请开启 JavaScript 后刷新页面，查看购买教程和商品库存。</p></noscript>
+<dialog id="buy-guide" aria-labelledby="tour-title" aria-describedby="tour-item">
+  <div class="tour-head"><span>购买指引　1 / 2</span><button type="button" id="tour-close" aria-label="关闭购买指引" autofocus>×</button></div>
+  <h2 id="tour-title"></h2>
+  <p id="tour-item"></p>
+  <a class="tour-resource" id="tour-video" target="_blank" rel="noopener noreferrer" hidden>
+    <svg width="40" height="40" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3a1 1 0 0 1 1.5-.87l11 7a1 1 0 0 1 0 1.74l-11 7A1 1 0 0 1 5 17Z" fill="currentColor"/></svg>
+    <span><b></b><small>看完返回这里继续</small></span>
+    <svg width="18" height="18" aria-hidden="true"><use href="#out"></use></svg>
+  </a>
+  <ol id="tour-steps"></ol>
+  <button type="button" id="tour-more" aria-haspopup="dialog">完整教程与常见问题 ›</button>
+  <p role="alert" hidden></p>
+  <div class="tour-actions"><button type="button" id="tour-exit">返回</button><button type="button" id="tour-next">我已看过，继续</button></div>
+</dialog>
 <dialog id="order-check" aria-labelledby="order-title" aria-describedby="order-info">
+  <p class="tour-progress">购买指引　2 / 2</p>
   <h2 id="order-title">购买前请确认</h2>
 <div id="order-info">
 <p id="which"></p>
@@ -574,6 +628,58 @@ document.getElementById('learn').onclick=()=>helpPanel.showModal()
 const ack=check.querySelector('#understood')
 const [cancelOrder,continueOrder]=check.querySelectorAll('button');
 cancelOrder.onclick=()=>check.close();
+const tour=document.getElementById('buy-guide')
+const tourNext=tour.querySelector('#tour-next')
+const tourWarning=tour.querySelector('[role=alert]')
+tour.querySelector('#tour-close').onclick=tour.querySelector('#tour-exit').onclick=()=>tour.close()
+tour.querySelector('#tour-more').onclick=()=>{
+  helpPanel.showModal()
+  helpPanel.scrollTop=0
+}
+function openTutorial({name,desc,gpt,watch,valid,rule}){
+  const tutorialVideo=tour.querySelector('#tour-video')
+  tutorialVideo.hidden=watch.hidden
+  if(watch.hidden)tutorialVideo.removeAttribute('href')
+  else{
+    tutorialVideo.href=watch.href
+    tutorialVideo.querySelector('b').textContent=gpt?'观看登录视频教程':'观看使用视频教程'
+  }
+  tour.querySelector('#tour-title').textContent=gpt?'购买前，先看登录教程':'购买前，先看使用说明'
+  tour.querySelector('#tour-item').textContent=gpt&&desc?name+' · '+desc:name
+  const how=check.querySelector('#how').textContent
+  const steps=gpt?[
+    [rule.topic||syShop.topic||'复制完整邮箱',rule.how||syShop.how||'卡密第一栏整串都是邮箱。复制时请包含 @ 和后面的域名。'],
+    ['按提示完成验证',watch.hidden?'首次登录时，按商品页的说明完成验证。':'登录时如果需要验证码，请跟着上方视频操作。'],
+    ['保存查单信息','只留给自己，别发到群里。购买后可在首页重看教程。']
+  ]:[
+    [check.querySelector('#topic').textContent,how||desc],
+    ['核对商品详情','前往商品页后，核对适用设备、服务期限和实际价格，再决定是否下单。'],
+    ['保存查单信息','请记住自己填写的查单信息，不要发到群里或转给他人。']
+  ]
+  tour.querySelector('#tour-steps').replaceChildren(...steps.map(([title,body])=>{
+    const li=document.createElement('li'),heading=document.createElement('b'),p=document.createElement('p')
+    heading.textContent=title
+    p.textContent=body
+    li.append(heading,p)
+    return li
+  }))
+  tourWarning.hidden=true
+  tourNext.disabled=false
+  tourNext.onclick=()=>{
+    if(!tour.open||tourNext.disabled)return
+    if(!valid()){
+      tourWarning.textContent=check.querySelector('[role=alert]').textContent
+      tourWarning.hidden=false
+      tourNext.disabled=true
+      return
+    }
+    tour.close()
+    check.showModal()
+    check.scrollTop=0
+  }
+  tour.showModal()
+  tour.scrollTop=0
+}
 for(const item of items){
   const a=item.querySelector('a.buy');
   if(!a)continue;
@@ -605,10 +711,11 @@ for(const item of items){
     check.querySelector('#agree').textContent=rule.agree||(gpt?syText('agree','我会保密查单信息，登录时复制完整邮箱'):syText('otherAgree','我已了解使用限制，会保密查单信息'))
     ack.checked=false
     continueOrder.disabled=true
+    const valid=()=>!a.hidden&&!item.hidden&&url===a.href
     ack.onchange=()=>continueOrder.disabled=!ack.checked||!check.querySelector('[role=alert]').hidden
     continueOrder.onclick=()=>{
-      if(!ack.checked)return;
-      if(a.hidden||item.hidden||url!==a.href){
+      if(!check.open||!ack.checked)return;
+      if(!valid()){
         check.querySelector('[role=alert]').hidden=false;
         continueOrder.disabled=true;
         return;
@@ -616,7 +723,7 @@ for(const item of items){
       check.close();
       window.open(url,'_blank','noopener,noreferrer');
     };
-    check.showModal();check.scrollTop=0;
+    openTutorial({name,desc,gpt,watch,valid,rule})
   };
 }
 function formatShopPrice(value){
