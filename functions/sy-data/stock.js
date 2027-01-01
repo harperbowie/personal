@@ -6,10 +6,13 @@ export async function onRequestGet() {
     for (let current = 1; current <= 4; current++) {
       const response = await fetch('https://wzyp.cn/shopApi/Shop/goodsList', {
         method: 'POST', redirect: 'error',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        headers: {
+          'Content-Type': 'application/json', Accept: 'application/json',
+          Origin: 'https://shuiyuai.com', 'User-Agent': 'ShuiyuAI/1.0 (+https://shuiyuai.com)'
+        },
         body: JSON.stringify({token:'ZAMF2V9I', keywords:'', category_id:'', goods_type:'card', current, pageSize:50})
       })
-      if (!response.ok) throw Error('catalog unavailable')
+      if (!response.ok) throw Error('source-' + response.status)
       const {code, data} = await response.json()
       if (+code !== 1 || !Array.isArray(data?.list)) throw Error('invalid catalog')
       for (const row of data.list) {
@@ -23,7 +26,8 @@ export async function onRequestGet() {
       if (!data.list.length || !data.total || current * 50 >= Number(data.total)) break
     }
     return Response.json({list}, {headers})
-  } catch {
-    return Response.json({unavailable:true}, {status:502, headers})
+  } catch (error) {
+    const reason = /^source-\d{3}$/.test(error.message) ? error.message : error.name
+    return Response.json({unavailable:true, reason}, {headers})
   }
 }
