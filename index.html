@@ -291,8 +291,9 @@ h1,h2,h3,.resource,.note{overflow-wrap:anywhere}
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 if (/^#(?:accounts?|guide)$/i.test(location.hash)) history.replaceState(history.state, '', location.pathname + location.search);
 </script>
-<link rel="stylesheet" href="/water/live.css?v=14">
-<script defer="" src="/water/live.js?v=16"></script>
+<link rel="stylesheet" href="/water/live.css?v=sy2-fe1159d4ebd9568f">
+<script id="sy-settings" type="application/json">{"version":2}</script>
+<script defer="" src="/water/live.js?v=sy2-fe1159d4ebd9568f"></script>
 <style>
 .item button.buy:has(+a[hidden]){display:none}
 #order-check{margin:auto;width:min(396px,92%);border:none;border-radius:22px;padding:24px;color:#1d1d1f}
@@ -436,44 +437,38 @@ body:has(#order-check[open]){overflow:hidden}
     </div>
     <button type="button" id="learn" aria-haspopup="dialog"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4Z"/></svg><span><b>第一次购买？先看使用教程</b><small>登录视频、卡密填写与常见问题</small></span><span aria-hidden="true">›</span></button>
     <div class="secure"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6Z"/><path d="m8 12 3 3 5-6"/></svg>查单信息请保密，防止盗号</div><ul class="sheet">
-      <li class="item" data-price-mode="auto" data-kind="gpt">
-        <span class="app"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#gpt"></use></svg></span>
-        <div class="info"><h3>ChatGPT Plus</h3><p class="desc">已接码，可用 Codex，首登质保</p></div>
-        <span class="price">30+</span>
-        <a class="link buy" href="https://wzyp.cn/item/ve44om" target="_blank" rel="noopener noreferrer" aria-label="查看 ChatGPT Plus，已接码，可用 Codex，首登质保" hidden="">查看<svg width="15" height="15" aria-hidden="true"><use href="#out"></use></svg></a><span class="link buy sold">缺货</span>
-      </li>
-      
-      <li class="item" data-price-mode="auto" data-kind="gpt">
+<li class="item" data-kind="gpt" data-stock="in" data-price-mode="auto"><span class="app"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#gpt"></use></svg></span><div class="info"><h3>ChatGPT Plus</h3><p class="desc">已接码，可用 Codex，首登质保</p></div><span class="price">30+</span><a class="link buy" href="https://wzyp.cn/item/ve44om" target="_blank" rel="noopener noreferrer" aria-label="查看 ChatGPT Plus，已接码，可用 Codex，首登质保">查看<svg width="15" height="15" aria-hidden="true"><use href="#out"></use></svg></a></li>
+<li class="item" data-price-mode="auto" data-kind="gpt">
         <span class="app"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#gpt"></use></svg></span>
         <div class="info"><h3>ChatGPT Plus</h3><p class="desc">已接码，可用 Codex，质保 15 天</p></div>
         <span class="price">60+</span>
         <a class="link buy" href="https://wzyp.cn/item/h7lkmj" target="_blank" rel="noopener noreferrer" aria-label="查看 ChatGPT Plus，已接码，可用 Codex，质保 15 天" hidden="">查看<svg width="15" height="15" aria-hidden="true"><use href="#out"></use></svg></a><span class="link buy sold">缺货</span>
       </li>
-      <li class="item" data-kind="gemini" data-stock="out">
+<li class="item" data-kind="gemini" data-stock="out">
         <span class="app"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#gemini"></use></svg></span>
         <div class="info"><h3>Gemini Pro</h3><p class="desc">3 个月活动会员，订阅可能提前失效</p></div>
         <span class="price">60<small>多元</small></span>
         <a class="link buy" href="https://wzyp.cn/item/icvfsr" target="_blank" rel="noopener noreferrer" aria-label="查看 Gemini Pro，3 个月活动会员，订阅可能提前失效" hidden="">查看<svg width="15" height="15" aria-hidden="true"><use href="#out"></use></svg></a><span class="link buy sold">缺货</span>
       </li>
-      <li class="item" data-price-mode="auto" data-kind="muse" data-stock="out">
+<li class="item" data-price-mode="auto" data-kind="muse" data-stock="out">
         <span class="app"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#muse"></use></svg></span>
         <div class="info"><h3>Muse</h3><p class="desc">视频生成账号，1 小时内首登质保</p></div>
         <span class="price">3.9元</span>
         <a class="link buy" href="https://wzyp.cn/item/778z47" target="_blank" rel="noopener noreferrer" aria-label="查看 Muse，视频生成账号，1 小时内首登质保" hidden="">查看<svg width="15" height="15" aria-hidden="true"><use href="#out"></use></svg></a><span class="link buy sold">缺货</span>
       </li>
-      <li class="item" data-price-mode="auto" data-kind="gpt">
+<li class="item" data-price-mode="auto" data-kind="gpt">
         <span class="app"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#gpt"></use></svg></span>
         <div class="info"><h3>ChatGPT Plus 代充</h3><p class="desc">菲律宾代充，充到自己的账号，质保 30 天</p></div>
         <span class="price">120+</span>
         <a class="link buy" href="https://wzyp.cn/item/biw8ri" target="_blank" rel="noopener noreferrer" aria-label="查看 ChatGPT Plus 代充，菲律宾代充，充到自己的账号，质保 30 天">查看<svg width="15" height="15" aria-hidden="true"><use href="#out"></use></svg></a>
       </li>
-      <li class="item" data-price-mode="auto" data-kind="android" data-backups="https://wzyp.cn/item/rvl0nj https://wzyp.cn/item/d9kzbp">
+<li class="item" data-price-mode="auto" data-kind="android" data-backups="https://wzyp.cn/item/rvl0nj https://wzyp.cn/item/d9kzbp">
         <span class="app"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="3" width="28" height="42" rx="6" fill="#168459"></rect><path fill="white" d="M19 14v17l14-8.5z"></path><path stroke="white" stroke-width="2" stroke-linecap="round" d="M21 39h6"></path></svg></span>
         <div class="info"><h3>安卓专用 · 谷歌商店下载号</h3><p class="desc">纯群内福利，仅用于安卓手机登录 Google Play（谷歌商店）下载应用，亲测可用。苹果用户勿拍。其他功能不保证，无质保、无售后。</p></div>
         <span class="price">3.25元</span>
         <a class="link buy" href="https://wzyp.cn/item/jq74og" target="_blank" rel="noopener noreferrer" aria-label="查看 安卓专用 · 谷歌商店下载号，纯群内福利，仅用于安卓手机登录 Google Play（谷歌商店）下载应用，亲测可用。苹果用户勿拍。其他功能不保证，无质保、无售后。">查看<svg width="15" height="15" aria-hidden="true"><use href="#out"></use></svg></a>
       </li>
-    </ul><p id="empty" role="status" hidden=""></p>
+</ul><p id="empty" role="status" hidden=""></p>
     <p class="note"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8"></circle><path d="M10 9v5M10 5.5v1.8"></path></svg>价格可能浮动，实际以商品页为准。</p>
   </section>
 <section class="savepoint" aria-labelledby="keepTitle">
@@ -498,6 +493,10 @@ body:has(#order-check[open]){overflow:hidden}
 </div></main>
 <footer class="wrap foot"><a class="brand" href="#top">水羽</a><a class="link" href="#top">回到顶部<svg width="16" height="16" style="transform:rotate(180deg)" aria-hidden="true"><use href="#down"></use></svg></a></footer>
 <script>
+/* sy-shop:2 */
+const syConfig=JSON.parse(document.getElementById('sy-settings').textContent)
+const syShop=syConfig.shop||{}
+const syText=(key,fallback)=>syShop[key]??fallback
 const helpPanel=document.getElementById('help-panel');
 helpPanel.querySelector('.help-close').onclick=()=>helpPanel.close();
 helpPanel.onclick=e=>{
@@ -531,7 +530,25 @@ stage.addEventListener('pointerleave', () => {
   card.style.removeProperty('--glint');
 });
 const filters = document.querySelectorAll('[data-filter]');
-const items = [...document.querySelectorAll('.item')];
+const syList=document.querySelector('.sheet')
+const syCategories=[...filters].filter(f=>f.dataset.filter!=='all')
+const syHeaders=[]
+if(syShop.group){
+  for(const f of syCategories){
+   const id=f.dataset.filter
+   const row=document.createElement('li')
+   row.className='sy-group-head';row.dataset.category=id
+   row.textContent=f.textContent
+   if(f.dataset.desc){const desc=document.createElement('small');desc.textContent=f.dataset.desc;row.append(desc)}
+   syHeaders.push(row);syList.append(row)
+   for(const item of [...syList.querySelectorAll('.item')])if(item.dataset.kind===id)syList.append(item)
+  }
+}
+const items=[...document.querySelectorAll('.item')].filter(item=>{
+ const show=!item.hasAttribute('data-disabled')&&!syCategories.some(c=>c.dataset.filter===item.dataset.kind&&c.hasAttribute('data-disabled'))
+ if(!show)item.hidden=true
+ return show
+});
 const find = document.getElementById('find');
 let selected = 'all';
 const categoryNames = new Map([...filters].map(b=>[b.dataset.filter,b.textContent]));
@@ -542,7 +559,7 @@ const searchText = items.map(searchable);
 const sources=items.map(item=>{
   const a=item.querySelector('a.buy');
   if(!a)return;
-  const urls=[a.href,...(item.dataset.backups||'').split(' ').filter(Boolean)];
+  const urls=[...new Set([a.href,...(item.dataset.backups||'').split(' ').filter(v=>/^https:\/\/wzyp\.cn\/item\/[\w-]{3,80}\/?(?:[?#][^\s]*)?$/.test(v))])];
   const ids=urls.map(url=>url.match(/^https:\/\/wzyp\.cn\/item\/([\w-]{3,80})\/?(?:[?#][^\s]*)?$/)?.[1]);
   if(ids.every(Boolean))return {a,urls,ids,originallyHidden:a.hidden};
 });
@@ -568,16 +585,18 @@ for(const item of items){
     const url=a.href;
     check.querySelector('[role=alert]').hidden=true;
     const name=item.querySelector('h3').textContent
-    const gpt=item.dataset.kind==='gpt'&&!name.includes('代充')
+    const rule=JSON.parse(item.dataset.rules||'{}')
+    const gpt=rule.mode==='gpt'||(rule.mode!=='normal'&&item.dataset.kind==='gpt'&&!name.includes('代充'))
     const desc=item.querySelector('.desc').textContent
     check.querySelector('#which').textContent=name+(gpt?' · '+desc.split('，').at(-1):'')
-    check.querySelector('#topic').textContent=gpt?'首次登录怎么填？':'使用限制'
-    check.querySelector('#how').textContent=gpt?'卡密第一栏整串都是邮箱，请完整复制。需要验证码时，按登录教程操作。':desc
-    const video=helpPanel.querySelector('.resource[href*="b23.tv"]')
+    check.querySelector('#topic').textContent=rule.topic||(gpt?syText('topic','首次登录怎么填？'):syText('otherTopic','使用限制'))
+    check.querySelector('#how').textContent=rule.how||(gpt?syText('how','卡密第一栏整串都是邮箱，请完整复制。需要验证码时，按登录教程操作。'):syShop.otherHow||desc)
+    const video=helpPanel.querySelector('.resource:not([hidden]):has(.video),.resource:not([hidden])[href*="b23.tv"]')
     const watch=check.querySelector('#watch')
-    watch.hidden=!gpt||!video
-    if(video)watch.href=video.href
-    check.querySelector('#agree').textContent=gpt?'我会保密查单信息，登录时复制完整邮箱':'我已了解使用限制，会保密查单信息'
+    const videoUrl=rule.url||syShop.videoUrl||video?.href
+    watch.hidden=rule.video==='hide'||!videoUrl||(!gpt&&rule.video!=='show'&&!rule.url)
+    if(videoUrl)watch.href=videoUrl
+    check.querySelector('#agree').textContent=rule.agree||(gpt?syText('agree','我会保密查单信息，登录时复制完整邮箱'):syText('otherAgree','我已了解使用限制，会保密查单信息'))
     ack.checked=false
     continueOrder.disabled=true
     ack.onchange=()=>continueOrder.disabled=!ack.checked||!check.querySelector('[role=alert]').hidden
@@ -601,7 +620,7 @@ function formatShopPrice(value){
   if(!match)return '';
   const yuan=Number(match[1]),cents=Number((match[2]||'').padEnd(2,'0'));
   if(!yuan&&!cents)return '';
-  return yuan>=10?Math.floor(yuan/10)*10+'+':(yuan*100+cents)/100+'元';
+  return syShop.autoFormat!=='exact'&&yuan>=10?Math.floor(yuan/10)*10+'+':(yuan*100+cents)/100+'元';
 }
 function applyStock({items:stock,prices={}}){
   if(!stock)return;
@@ -634,11 +653,17 @@ let nextStockCheck=0,busyStock=false;
 const liveStatus=document.createElement('small')
 liveStatus.setAttribute('role','status')
 liveStatus.style.cssText='display:block;font-size:12px;color:#606c80;margin:8px 0'
-document.querySelector('.intro p').replaceWith(liveStatus)
+const tagline=document.querySelector('.intro p')
+if(syShop.showIntro){tagline.classList.add('sy-intro');tagline.after(liveStatus)}
+else tagline.replaceWith(liveStatus)
+liveStatus.hidden=syShop.showStock===false
 const contactLine=document.createElement('span')
 contactLine.className='contact-line'
 contactLine.textContent=document.querySelector('#contactCard small')?.textContent||''
 liveStatus.after(contactLine)
+contactLine.hidden=syShop.showContact===false
+const syCardContact=document.querySelector('#contactCard small');if(syCardContact)syCardContact.hidden=contactLine.hidden
+if(syShop.pinContact)contactLine.classList.add('pinned')
 function stockFallback(){
  for(const [i,item] of items.entries()){
    if(!sources[i])continue;
@@ -653,7 +678,7 @@ function stockFallback(){
    searchText[i]=searchable(item)
  }
  filterCatalog()
- liveStatus.textContent='暂时无法核实库存和价格，请以商品页为准。'
+ liveStatus.textContent=syText('fail','暂时无法核实库存和价格，请以商品页为准。')
 }
 const stockKey='sy-public-stock-v1'
 let lastStock=null,retryTimer
@@ -666,11 +691,11 @@ function stockUnavailable(){
   const age=Date.now()-lastStock?.at
   if(age>=0&&age<600000&&lastStock.items&&lastStock.prices){
     applyStock(lastStock)
-    liveStatus.textContent='上次核验 '+stockTime(lastStock.at)+' · 以商品页为准'
+    liveStatus.textContent=syText('previous','上次核验')+' '+stockTime(lastStock.at)+' · '+syText('fallback','以商品页为准')
   }
   const retry=document.createElement('button')
   retry.type='button'
-  retry.textContent='重新核验'
+  retry.textContent=syText('retry','重新核验')
   retry.style.cssText='color:#06c;padding:6px 0 6px 8px;font-size:14px'
   retry.onclick=()=>{nextStockCheck=0;updateStock()}
   liveStatus.append(retry)
@@ -680,7 +705,7 @@ async function updateStock(retrying=false){
   clearTimeout(retryTimer)
   busyStock=true
   let ok=false
-  liveStatus.textContent='正在核实库存和价格…'
+  liveStatus.textContent=syText('autoText','正在核实库存和价格…')
   nextStockCheck=Date.now()+60000;
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),8000);
@@ -709,7 +734,7 @@ async function updateStock(retrying=false){
     applyStock({items:stock,prices})
     lastStock={items:stock,prices,at:Date.now()}
     try{sessionStorage.setItem(stockKey,JSON.stringify(lastStock))}catch{}
-    liveStatus.textContent='库存核验于 '+stockTime(lastStock.at)+(missing?' · '+missing+' 款未核实':'')
+    liveStatus.textContent=syText('verified','库存核验于')+' '+stockTime(lastStock.at)+(missing?' · '+missing+' '+syText('partial','款未核实'):'')
     ok=true
   }catch{}finally{
     clearTimeout(timer)
@@ -728,9 +753,11 @@ function filterCatalog() {
     item.hidden=!matches;
     if(matches) count++;
   }
+  for(const el of syHeaders)el.hidden=!items.some(item=>item.dataset.kind===el.dataset.category&&!item.hidden)
+  if(syShop.sold!==undefined)for(const n of syList.querySelectorAll('.sold'))n.textContent=syShop.sold
   const empty=document.getElementById('empty');
   empty.hidden=!!count;
-  empty.textContent=items.length?'没有匹配的商品，试试其他关键词或分类。':'暂时没有商品';
+  empty.textContent=items.length?syText('noMatch','没有匹配的商品，试试其他关键词或分类。'):syText('empty','暂时没有商品');
 }
 filters.forEach(b=> {
   if(b.dataset.filter!=='all' && !items.some(x=>x.dataset.kind===b.dataset.filter)) b.hidden=true;
@@ -761,8 +788,9 @@ document.getElementById('bookmark').addEventListener('click',()=>{
   ios? (/CriOS|EdgiOS|FxiOS/.test(ua)?'打开浏览器菜单，选择「添加书签」或「添加到收藏夹」，确认保存。':'在 Safari 点「分享」，再选「添加书签」并保存。也可以选「添加到主屏幕」，以后直接从桌面打开。'):
   /Android|Mobile/.test(ua)?'点浏览器菜单「⋮」或「…」，再点星标 ☆ 或「添加书签」，确认保存。':
   '按下 '+(/Mac/.test(ua)?'⌘ Command + D':'Ctrl + D')+'，在弹出的收藏窗口中点「完成」或「保存」。下次从浏览器的收藏夹打开就行。';
-  document.getElementById('directions').textContent=steps;
-  copyHome.textContent='复制网址';
+  const key=/MicroMessenger|QQ\/|Weibo|BytedanceWebview|aweme/i.test(ua)?'inApp':ios?(/CriOS|EdgiOS|FxiOS/.test(ua)?'iosOther':'ios'):/Android|Mobile/.test(ua)?'android':'desktop'
+  document.getElementById('directions').textContent=syText(key,steps).replaceAll('{快捷键}',/Mac/.test(ua)?'⌘ Command + D':'Ctrl + D');
+  copyHome.textContent=copyHome.dataset.label||'复制网址';
   dialog.showModal();
 });
 dialog.querySelector('.dismiss').onclick=()=>dialog.close();
@@ -771,8 +799,8 @@ dialog.addEventListener('click',e=>{
   if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.close()
 });
 copyHome.onclick=async()=>{
-  try{await navigator.clipboard.writeText('https://shuiyuai.com/');copyHome.textContent='已复制网址'}
-  catch{const r=document.createRange();r.selectNodeContents(dialog.querySelector('a'));const s=getSelection();s.removeAllRanges();s.addRange(r);copyHome.textContent='请手动复制'}
+  try{await navigator.clipboard.writeText(dialog.querySelector('a').href);copyHome.textContent=syText('copyOk','已复制网址')}
+  catch{const r=document.createRange();r.selectNodeContents(dialog.querySelector('a'));const s=getSelection();s.removeAllRanges();s.addRange(r);copyHome.textContent=syText('copyFail','请手动复制')}
 };
 </script>
 </body></html>
