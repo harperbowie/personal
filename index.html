@@ -289,13 +289,18 @@ h1,h2,h3,.resource,.note{overflow-wrap:anywhere}
 <style id="noticeColors" data-bg="#e6f8ed">#notice.bulletin{background:#e6f8ed;color:#1e503a;border-color:#bce8cf}#notice.bulletin b{color:#107042}#notice.bulletin .wrap+.wrap{border-color:#bce8cf}</style>
 <script>
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+document.documentElement.classList.add('stock-init');
 if (/^#(?:accounts?|guide)$/i.test(location.hash)) history.replaceState(history.state, '', location.pathname + location.search);
 </script>
 <link rel="stylesheet" href="/water/live.css?v=sy2-fe1159d4ebd9568f">
 <script id="sy-settings" type="application/json">{"version":2}</script>
 <script defer="" src="/water/live.js?v=sy2-fe1159d4ebd9568f"></script>
 <style>
-.item button.buy:has(+a[hidden]){display:none}
+.stock-init .item:not([data-stock]) .sold{visibility:hidden}
+.item .buy.unverified{background:#f1f1f4;color:#585866;pointer-events:none}
+.stock-init .item:not([data-stock]) a.buy,.item .buy.checking{font-size:0;gap:0}
+.stock-init .item:not([data-stock]) a.buy svg,.item .buy.checking svg{display:none}
+.stock-init .item:not([data-stock]) a.buy:before,.item .buy.checking:before{content:"核实中";font-size:13px}
 #order-check{margin:auto;width:min(396px,92%);border:none;border-radius:22px;padding:24px;color:#1d1d1f}
 #order-check::backdrop{background:#12182066}
 #order-check h2{font-size:21px}
@@ -437,7 +442,7 @@ body:has(#order-check[open]){overflow:hidden}
     </div>
     <button type="button" id="learn" aria-haspopup="dialog"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4Z"/></svg><span><b>第一次购买？先看使用教程</b><small>登录视频、卡密填写与常见问题</small></span><span aria-hidden="true">›</span></button>
     <div class="secure"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6Z"/><path d="m8 12 3 3 5-6"/></svg>查单信息请保密，防止盗号</div><ul class="sheet">
-<li class="item" data-kind="gpt" data-stock="in" data-price-mode="auto"><span class="app"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#gpt"></use></svg></span><div class="info"><h3>ChatGPT Plus</h3><p class="desc">已接码，可用 Codex，首登质保</p></div><span class="price">30+</span><a class="link buy" href="https://wzyp.cn/item/ve44om" target="_blank" rel="noopener noreferrer" aria-label="查看 ChatGPT Plus，已接码，可用 Codex，首登质保">查看<svg width="15" height="15" aria-hidden="true"><use href="#out"></use></svg></a></li>
+<li class="item" data-kind="gpt" data-price-mode="auto"><span class="app"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#gpt"></use></svg></span><div class="info"><h3>ChatGPT Plus</h3><p class="desc">已接码，可用 Codex，首登质保</p></div><span class="price">30+</span><a class="link buy" href="https://wzyp.cn/item/ve44om" target="_blank" rel="noopener noreferrer" aria-label="查看 ChatGPT Plus，已接码，可用 Codex，首登质保">查看<svg width="15" height="15" aria-hidden="true"><use href="#out"></use></svg></a></li>
 <li class="item" data-price-mode="auto" data-kind="gpt">
         <span class="app"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#gpt"></use></svg></span>
         <div class="info"><h3>ChatGPT Plus</h3><p class="desc">已接码，可用 Codex，质保 15 天</p></div>
@@ -575,6 +580,7 @@ for(const item of items){
   const button=document.createElement('button');
   button.className=a.className;
   button.type='button';
+  button.hidden=a.hidden;
   button.innerHTML=a.innerHTML;
   button.setAttribute('aria-label',a.getAttribute('aria-label')||'查看商品');
   button.setAttribute('aria-haspopup','dialog');
@@ -622,32 +628,64 @@ function formatShopPrice(value){
   if(!yuan&&!cents)return '';
   return syShop.autoFormat!=='exact'&&yuan>=10?Math.floor(yuan/10)*10+'+':(yuan*100+cents)/100+'元';
 }
-function applyStock({items:stock,prices={}}){
-  if(!stock)return;
+const stockKey='sy-public-stock-v2'
+const stockCache=new Map()
+let retryTimer
+try{
+  const saved=JSON.parse(sessionStorage.getItem(stockKey))
+  for(const id of new Set(sources.flatMap(s=>s?.ids||[]))){
+    if(saved?.[id])stockCache.set(id,saved[id])
+  }
+}catch{}
+function recentStock(id){
+  const row=stockCache.get(id)
+  const age=Date.now()-row?.at
+  if(age>=0&&age<600000&&typeof row.available==='boolean')return row
+}
+// The editor's hidden flag is the fallback action, not a measured stock count.
+function applyStock(stock,prices,pending=false){
+  let missing=0
   for(const [i,item] of items.entries()){
     if(!sources[i])continue;
-    const {a,urls,ids}=sources[i];
+    const {a,urls,ids,originallyHidden}=sources[i];
+    let index=0
     if(!item.dataset.stock){
-      const available=ids.findIndex(id=>stock[id]===true);
-      if(available>=0||ids.every(id=>stock[id]===false)){
-        a.href=urls[Math.max(0,available)];
-        a.hidden=available<0;
-        const sold=item.querySelector('.sold');
-        if(a.hidden&&!sold)a.insertAdjacentHTML('afterend','<span class="link buy sold">缺货</span>');
-        if(!a.hidden)sold?.remove();
+      let available=ids.findIndex(id=>stock[id]===true)
+      const sold=ids.every(id=>stock[id]===false)
+      if(available<0&&!sold){
+        missing++
+        // An explicit zero always wins over a cached positive. Missing rows
+        // never extend the time of a previous successful check.
+        available=ids.findIndex(id=>stock[id]===undefined&&recentStock(id)?.available)
+      }
+      index=Math.max(0,available)
+      a.href=urls[index]
+      const lastEmpty=ids.every(id=>stock[id]===false||recentStock(id)?.available===false)
+      a.hidden=sold||(available<0&&(originallyHidden||stock[ids[0]]===false||lastEmpty))
+      const button=item.querySelector('button.buy')
+      button.hidden=a.hidden
+      button.classList.toggle('checking',pending&&available<0&&!a.hidden)
+      let label=item.querySelector('.sold,.unverified')
+      if(a.hidden){
+        if(!label){label=document.createElement('span');a.after(label)}
+        label.className='link buy '+(sold?'sold':'unverified')
+        label.textContent=sold?syText('sold','缺货'):(pending?'核实中':'待核实')
+      }else{
+        label?.remove()
       }
     }
     if(item.dataset.priceMode==='auto'){
       const price=item.querySelector('.price');
-      const id=ids[urls.indexOf(a.href)];
+      const id=ids[index];
       if(price){
         if(!price.hasAttribute('data-fallback'))price.dataset.fallback=price.textContent;
-        price.textContent=formatShopPrice(prices[id])||price.dataset.fallback;
+        price.textContent=formatShopPrice(prices[id]??recentStock(id)?.price)||price.dataset.fallback;
       }
     }
     searchText[i]=searchable(item);
   }
   filterCatalog();
+  return missing
 }
 let nextStockCheck=0,busyStock=false;
 const liveStatus=document.createElement('small')
@@ -664,35 +702,10 @@ liveStatus.after(contactLine)
 contactLine.hidden=syShop.showContact===false
 const syCardContact=document.querySelector('#contactCard small');if(syCardContact)syCardContact.hidden=contactLine.hidden
 if(syShop.pinContact)contactLine.classList.add('pinned')
-function stockFallback(){
- for(const [i,item] of items.entries()){
-   if(!sources[i])continue;
-   const {a,urls}=sources[i]
-   if(!item.dataset.stock){
-     a.href=urls[0];a.hidden=sources[i].originallyHidden
-     if(!a.hidden)item.querySelector('.sold')?.remove()
-     else if(!item.querySelector('.sold'))a.insertAdjacentHTML('afterend','<span class="link buy sold">缺货</span>')
-   }
-   const price=item.querySelector('.price')
-   if(price?.dataset.fallback)price.textContent=price.dataset.fallback
-   searchText[i]=searchable(item)
- }
- filterCatalog()
- liveStatus.textContent=syText('fail','暂时无法核实库存和价格，请以商品页为准。')
-}
-const stockKey='sy-public-stock-v1'
-let lastStock=null,retryTimer
-try{lastStock=JSON.parse(sessionStorage.getItem(stockKey))}catch{}
 function stockTime(at){
   return new Date(at).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false})
 }
-function stockUnavailable(){
-  stockFallback()
-  const age=Date.now()-lastStock?.at
-  if(age>=0&&age<600000&&lastStock.items&&lastStock.prices){
-    applyStock(lastStock)
-    liveStatus.textContent=syText('previous','上次核验')+' '+stockTime(lastStock.at)+' · '+syText('fallback','以商品页为准')
-  }
+function offerStockRetry(){
   const retry=document.createElement('button')
   retry.type='button'
   retry.textContent=syText('retry','重新核验')
@@ -728,19 +741,32 @@ async function updateStock(retrying=false){
       }
       if(!data.list.length||!data.total||current*50>=Number(data.total))break;
     }
-    if(!sources.some(s=>s?.ids.some(id=>typeof stock[id]==='boolean')))return;
-    const missing=sources.filter((s,i)=>s&&!items[i].dataset.stock&&!s.ids.some(id=>stock[id]===true)&&!s.ids.every(id=>stock[id]===false)).length
-    if(missing)stockFallback()
-    applyStock({items:stock,prices})
-    lastStock={items:stock,prices,at:Date.now()}
-    try{sessionStorage.setItem(stockKey,JSON.stringify(lastStock))}catch{}
-    liveStatus.textContent=syText('verified','库存核验于')+' '+stockTime(lastStock.at)+(missing?' · '+missing+' '+syText('partial','款未核实'):'')
+    const checked=sources.some(s=>s?.ids.some(id=>typeof stock[id]==='boolean'))
+    if(!checked&&!sources.some(s=>s?.ids.some(id=>prices[id]!==undefined)))return
+    const at=Date.now()
+    for(const s of sources){
+      if(!s)continue
+      for(const id of s.ids){
+        if(typeof stock[id]==='boolean')stockCache.set(id,{available:stock[id],price:prices[id],at})
+      }
+    }
+    try{sessionStorage.setItem(stockKey,JSON.stringify(Object.fromEntries(stockCache)))}catch{}
+    const missing=applyStock(stock,prices)
+    liveStatus.textContent=checked
+      ?syText('verified','库存核验于')+' '+stockTime(at)+(missing?' · '+missing+' '+syText('partial','款未核实'):'')
+      :'暂时无法核实库存，请以商品页为准。'
+    if(missing||!checked)offerStockRetry()
     ok=true
   }catch{}finally{
     clearTimeout(timer)
     busyStock=false
     if(!ok){
-      stockUnavailable()
+      applyStock({},{})
+      const lastCheck=Math.max(...sources.flatMap(s=>s?.ids.map(id=>recentStock(id)?.at||0)||[]))
+      liveStatus.textContent=lastCheck>0
+        ?syText('previous','上次核验')+' '+stockTime(lastCheck)+' · '+syText('fallback','以商品页为准')
+        :syText('fail','暂时无法核实库存和价格，请以商品页为准。')
+      offerStockRetry()
       if(retrying!==true)retryTimer=setTimeout(()=>{nextStockCheck=0;updateStock(true)},30000)
     }
   }
@@ -769,8 +795,8 @@ filters.forEach(b=> {
   });
 });
 find.addEventListener('input',filterCatalog);
-filterCatalog();
-
+applyStock({},{},typeof AbortController!=='undefined')
+document.documentElement.classList.remove('stock-init')
 if(typeof AbortController!=='undefined'){
   updateStock();
   setInterval(updateStock,300000);
