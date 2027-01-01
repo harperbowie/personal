@@ -5,7 +5,7 @@ export async function onRequestGet() {
   try {
     for (let current = 1; current <= 4; current++) {
       const response = await fetch('https://wzyp.cn/shopApi/Shop/goodsList', {
-        method: 'POST', redirect: 'error',
+        method: 'POST', redirect: 'manual',
         headers: {
           'Content-Type': 'application/json', Accept: 'application/json',
           Origin: 'https://shuiyuai.com', 'User-Agent': 'ShuiyuAI/1.0 (+https://shuiyuai.com)'
